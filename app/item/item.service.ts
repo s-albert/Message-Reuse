@@ -1,10 +1,11 @@
 import { Injectable } from "@angular/core";
 
 import { Item } from "./item";
+import { ObservableArray } from "tns-core-modules/data/observable-array/observable-array";
 
 @Injectable()
 export class ItemService {
-    private items = new Array<Item>(
+    private items = new ObservableArray<Item>(
         { id: 1, name: "Ter Stegen", role: "Goalkeeper" },
         { id: 3, name: "Piqué", role: "Defender" },
         { id: 4, name: "I. Rakitic", role: "Midfielder" },
@@ -29,7 +30,7 @@ export class ItemService {
         { id: 25, name: "Masip", role: "Goalkeeper" },
     );
 
-    getItems(): Item[] {
+    getItems(): ObservableArray<Item> {
         return this.items;
     }
 
