@@ -110,6 +110,7 @@ export class ItemsComponent implements OnInit {
 
     public onRightSwipeClick(args) {
         console.log("Button clicked: " + args.object.id + " for item with index: " + this.listViewComponent.listView.items.indexOf(args.object.bindingContext));
+        SocialShare.shareText("I love NativeScript!", "How would you like to share this text?");
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
     }
 }
