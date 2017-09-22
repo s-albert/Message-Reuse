@@ -24,12 +24,30 @@ core theme, such as p-20, btn, h2, and list-group. You can view a full list of t
 class names available for styling your app at https://docs.nativescript.org/ui/theme.
 -->
 <GridLayout tkExampleTitle tkToggleNavButton>
-    <RadListView [items]="items">
+    <!-- <RadListView [items]="items"> -->
+        <RadListView #myListView [items]="dataItems" row="1" selectionBehavior="None" (itemSwipeProgressEnded)="onSwipeCellFinished($event)"
+        (itemSwipeProgressStarted)="onSwipeCellStarted($event)" (itemSwipeProgressChanged)="onCellSwiping($event)" swipeActions="true">
+
         <ng-template tkListItemTemplate let-item="item">
-            <StackLayout orientation="vertical">
-                <Label class="nameLabel" [text]="item.name" [nsRouterLink]="['/item', item.id]"></Label>
-                <Label class="descriptionLabel" [text]="item.id"></Label>
+            <StackLayout class="listItemStackLayout" orientation="vertical">
+                <Label class="labelName" [text]="item.name"></Label>
+                <Label class="labelText" [text]="item.id"></Label>
             </StackLayout>
         </ng-template>
+        <GridLayout *tkListItemSwipeTemplate columns="auto, *, auto">
+            <GridLayout columns="*, *, *" col="0" id="left-stack">
+                <GridLayout col="0" class="editGridLayout" (tap)="onLeftSwipeClick($event)" id="btnEdit">
+                    <Label text="edit" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
+                </GridLayout>
+                <GridLayout col="1" class="deleteGridLayout" (tap)="onLeftSwipeClick($event)" id="btnDelete">
+                    <Label text="delete" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
+                </GridLayout>
+            </GridLayout>
+            <GridLayout columns="*, *, *" col="2" id="right-stack">
+                <GridLayout col="0" class="shareGridLayout" (tap)="onRightSwipeClick($event)" id="btnShare">
+                    <Label text="share" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
+                </GridLayout>
+            </GridLayout>
+        </GridLayout>
     </RadListView>
 </GridLayout>
