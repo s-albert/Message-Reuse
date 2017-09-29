@@ -3,9 +3,9 @@ import { NativeScriptModule } from "nativescript-angular/nativescript.module";
 import { AppRoutingModule } from "./app.routing";
 import { AppComponent } from "./app.component";
 
-import { ItemService } from "./item/item.service";
-import { ItemsComponent } from "./item/items.component";
-import { ItemDetailComponent } from "./item/item-detail.component";
+import { MessagesService } from "./messages/messages.service";
+import { MessagesComponent } from "./messages/messages.component";
+import { MessageDetailComponent } from "./messages/message-detail.component";
 
 import { NativeScriptUIListViewModule } from "nativescript-telerik-ui/listview/angular";
 
@@ -26,11 +26,11 @@ import { NativeScriptUIListViewModule } from "nativescript-telerik-ui/listview/a
     ],
     declarations: [
         AppComponent,
-        ItemsComponent,
-        ItemDetailComponent
+        MessagesComponent,
+        MessageDetailComponent
     ],
     providers: [
-        ItemService
+        MessagesService
     ],
     schemas: [
         NO_ERRORS_SCHEMA

@@ -1,24 +1,24 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 
-import { Item } from "./item";
-import { ItemService } from "./item.service";
+import { Message } from "./message";
+import { MessagesService } from "./messages.service";
 
 @Component({
     selector: "ns-details",
     moduleId: module.id,
-    templateUrl: "./item-detail.component.html",
+    templateUrl: "./message-detail.component.html",
 })
-export class ItemDetailComponent implements OnInit {
-    item: Item;
+export class MessageDetailComponent implements OnInit {
+    item: Message;
 
     constructor(
-        private itemService: ItemService,
+        private itemService: MessagesService,
         private route: ActivatedRoute
     ) { }
 
     ngOnInit(): void {
         const id = +this.route.snapshot.params["id"];
-        this.item = this.itemService.getItem(id);
+        this.item = this.itemService.getMessage(id);
     }
 }

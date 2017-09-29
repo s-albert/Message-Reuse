@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from "@angular/core";
 
-import { Item } from "./item";
-import { ItemService } from "./item.service";
+import { Message } from "./message";
+import { MessagesService } from "./messages.service";
 import { ObservableArray } from "tns-core-modules/data/observable-array/observable-array";
 import { Observable } from "tns-core-modules/data/observable/observable";
 import { ListViewEventData, RadListView } from "nativescript-telerik-ui/listview";
@@ -9,35 +9,39 @@ import { RadListViewComponent } from "nativescript-telerik-ui/listview/angular";
 import { View } from "tns-core-modules/ui/core/view";
 import * as SocialShare from "nativescript-social-share";
 import { layout } from "tns-core-modules/utils/utils";
+import { Router } from "@angular/router";
 
 @Component({
     selector: "ns-items",
     moduleId: module.id,
-    templateUrl: "./items.component.html",
-    styleUrls: ["./items.component.css"]
+    templateUrl: "./messages.component.html",
+    styleUrls: ["./messages.component.css"]
 })
-export class ItemsComponent implements OnInit {
+export class MessagesComponent implements OnInit {
     @ViewChild("myListView") listViewComponent: RadListViewComponent;
     private animationApplied = false;
     private leftItem: View;
     private rightItem: View;
     private mainView: View;
-    items: ObservableArray<Item>;
+    items: Message[];
 
     // This pattern makes use of Angular’s dependency injection implementation to inject an instance of the ItemService service into this class. 
     // Angular knows about this service because it is included in your app’s main NgModule, defined in app.module.ts.
-    constructor(private itemService: ItemService) { }
+    constructor(
+        private messagesService: MessagesService,
+        private router: Router) { }
 
     ngOnInit(): void {
-        this.items = this.itemService.getItems();
+        this.items = this.messagesService.getMessages();
     }
 
-    get dataItems(): ObservableArray<Item> {
+    get dataItems(): Message[] {
         return this.items;
     }
 
     public onItemReordered(args: ListViewEventData) {
         console.log("Item reordered. Old index: " + args.index + " " + "new index: " + args.data.targetIndex);
+        this.items = this.messagesService.exchangeMessages(args.index, args.data.targetIndex);
     }
 
     // >> angular-listview-swipe-action-multiple
@@ -104,7 +108,12 @@ export class ItemsComponent implements OnInit {
     }
 
     public onLeftSwipeClick(args: ListViewEventData) {
-        console.log("Button clicked: " + args.object.id + " for item with index: " + this.listViewComponent.listView.items.indexOf(args.object.bindingContext));
+        let index = this.listViewComponent.listView.items.indexOf(args.object.bindingContext);
+        console.log("Button clicked: " + args.object.id + " for item with index: " + index);
+        if (args.object.id = "btnDelete")
+            this.messagesService.deleteMessage(index);
+        else
+            this.router.navigate(['item', index.toString()]);
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
     }
 
@@ -112,5 +121,9 @@ export class ItemsComponent implements OnInit {
         console.log("Button clicked: " + args.object.id + " for item with index: " + this.listViewComponent.listView.items.indexOf(args.object.bindingContext));
         SocialShare.shareText("I love NativeScript!", "How would you like to share this text?");
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
+    }
+
+    public onAdd(args: any) {
+        console.log("Add item tapped.");
     }
 }

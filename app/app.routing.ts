@@ -2,13 +2,13 @@ import { NgModule } from "@angular/core";
 import { NativeScriptRouterModule } from "nativescript-angular/router";
 import { Routes } from "@angular/router";
 
-import { ItemsComponent } from "./item/items.component";
-import { ItemDetailComponent } from "./item/item-detail.component";
+import { MessagesComponent } from "./messages/messages.component";
+import { MessageDetailComponent } from "./messages/message-detail.component";
 
 const routes: Routes = [
     { path: "", redirectTo: "/items", pathMatch: "full" },
-    { path: "items", component: ItemsComponent },
-    { path: "item/:id", component: ItemDetailComponent },
+    { path: "items", component: MessagesComponent },
+    { path: "item/:id", component: MessageDetailComponent },
 ];
 
 @NgModule({
