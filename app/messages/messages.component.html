@@ -11,7 +11,7 @@ The ActionBar is the NativeScript common abstraction over the Android ActionBar 
 http://docs.nativescript.org/ui/action-bar
 -->
 <ActionBar title="Message reuse" class="action-bar">
-    <ActionItem tap="onAdd" ios.systemIcon="4" ios.position="right" text="add" android.position="actionBar">
+    <ActionItem tap="onAdd" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
     </ActionItem>
 </ActionBar>
 
@@ -34,7 +34,7 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
     <ng-template tkListItemTemplate let-item="item">
         <GridLayout class="listItemGridLayout" columns="*, auto">
             <ReorderHandle col="1" verticalAlignment="center">
-                <Image src="res://icon" class="handleImage" stretch="none" verticalAlignment="stretch"></Image>
+                <Image src="res://ic_shortcut_reorder" class="handleImage" stretch="none" verticalAlignment="stretch"></Image>
             </ReorderHandle>
             <StackLayout class="listItemStackLayout" orientation="vertical">
                 <Label class="labelName" [text]="item.title"></Label>

@@ -19,15 +19,8 @@ export class MessagesService {
     private messages: Message[];
     private sampleMessages: Message[] = new Array<Message>({title:'test1', text:'testtext1'},{title:'test2', text:'testtext2'});
 
-    // private items = new ObservableArray<Message>(
-    //     { id: 1, title: "Ter Stegen", text: "Goalkeeper" },
-    //     { id: 3, title: "Piqué", text: "Defender" },
-    //     { id: 4, title: "I. Rakitic", text: "Midfielder" },
-    //     { id: 5, title: "Sergio", text: "Midfielder" },
-    // );
-
     getMessages(): Message[] {
-        if (this.messages == null) {
+        if (this.messages == null || this.messages.length == 0) {
             let s: string = getString("messages",
                 JSON.stringify(this.sampleMessages));
             this.messages = JSON.parse(s);

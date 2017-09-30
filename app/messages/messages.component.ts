@@ -113,7 +113,7 @@ export class MessagesComponent implements OnInit {
         if (args.object.id = "btnDelete")
             this.messagesService.deleteMessage(index);
         else
-            this.router.navigate(['item', index.toString()]);
+            this.router.navigate(['/item', index.toString()]);
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
     }
 
@@ -125,5 +125,6 @@ export class MessagesComponent implements OnInit {
 
     public onAdd(args: any) {
         console.log("Add item tapped.");
+        this.router.navigate(['/item', 'new']);
     }
 }

@@ -18,7 +18,13 @@ export class MessageDetailComponent implements OnInit {
     ) { }
 
     ngOnInit(): void {
-        const id = +this.route.snapshot.params["id"];
-        this.item = this.itemService.getMessage(id);
+        const param = this.route.snapshot.params["id"];
+        if (param == 'new') {
+
+        }
+        else {
+            const id = +param;
+            this.item = this.itemService.getMessage(id);
+        }
     }
 }
