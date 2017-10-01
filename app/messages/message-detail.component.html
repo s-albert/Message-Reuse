@@ -1,7 +1,8 @@
-<ActionBar title="Details" class="action-bar"></ActionBar>
-<FlexboxLayout flexDirection="column" class="page">
-    <FlexboxLayout class="m-15">
-        <Label class="h2" [text]="item.title"></Label>
-    </FlexboxLayout>
-    <Label class="h4" [text]="item.text"></Label>
-</FlexboxLayout>
+<ActionBar title="Edit message" class="action-bar">
+    <NavigationButton android.systemIcon="ic_menu_back" text="Back to ActionBar" (tap)="goBack()"></NavigationButton>
+    <ActionItem (tap)="undo()" ios.systemIcon="21" android.systemIcon="ic_menu_revert" android.position="actionBar" ios.position="right"></ActionItem>
+</ActionBar>
+<StackLayout class="input-field">
+<TextField hint="message title" [(ngModel)]="item.title">
+
+    <TextView hint="message text" [(ngModel)]="item.text" borderWidth="1" class="input input-border"></TextView>

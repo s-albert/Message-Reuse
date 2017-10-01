@@ -11,7 +11,7 @@ The ActionBar is the NativeScript common abstraction over the Android ActionBar 
 http://docs.nativescript.org/ui/action-bar
 -->
 <ActionBar title="Message reuse" class="action-bar">
-    <ActionItem tap="onAdd" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
+    <ActionItem (tap)="onAdd()" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
     </ActionItem>
 </ActionBar>
 

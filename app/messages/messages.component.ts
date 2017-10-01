@@ -110,10 +110,10 @@ export class MessagesComponent implements OnInit {
     public onLeftSwipeClick(args: ListViewEventData) {
         let index = this.listViewComponent.listView.items.indexOf(args.object.bindingContext);
         console.log("Button clicked: " + args.object.id + " for item with index: " + index);
-        if (args.object.id = "btnDelete")
+        if (args.object.id == "btnDelete")
             this.messagesService.deleteMessage(index);
         else
-            this.router.navigate(['/item', index.toString()]);
+            this.router.navigate(['/item', index]);
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
     }
 
@@ -123,7 +123,7 @@ export class MessagesComponent implements OnInit {
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
     }
 
-    public onAdd(args: any) {
+    public onAdd(args) {
         console.log("Add item tapped.");
         this.router.navigate(['/item', 'new']);
     }
