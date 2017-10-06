@@ -2,7 +2,7 @@
     <NavigationButton android.systemIcon="ic_menu_back" text="Back to ActionBar" (tap)="goBack()"></NavigationButton>
     <ActionItem (tap)="undo()" ios.systemIcon="21" android.systemIcon="ic_menu_revert" android.position="actionBar" ios.position="right"></ActionItem>
 </ActionBar>
-<StackLayout class="input-field">
-<TextField hint="message title" [(ngModel)]="item.title">
-
-    <TextView hint="message text" [(ngModel)]="item.text" borderWidth="1" class="input input-border"></TextView>
+<StackLayout>
+    <TextField hint="title" [(ngModel)]="item.title"></TextField>
+    <TextView [(ngModel)]="item.text"></TextView>
+</StackLayout>

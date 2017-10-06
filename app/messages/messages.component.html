@@ -38,18 +38,18 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
     (itemReordered)="onItemReordered($event)" swipeActions="true" reorderMode="Drag">
 
     <ng-template tkListItemTemplate let-item="item">
-        <GridLayout class="listItemGridLayout" columns="*, auto">
-            <ReorderHandle col="1" verticalAlignment="center">
+        <GridLayout class="listItemGridLayout" columns="auto, *">
+            <ReorderHandle col="0" verticalAlignment="center">
                 <Image src="res://ic_shortcut_reorder" class="handleImage" stretch="none" verticalAlignment="stretch"></Image>
             </ReorderHandle>
-            <StackLayout class="listItemStackLayout" orientation="vertical">
-                <Label class="labelName" [text]="item.title"></Label>
+            <StackLayout col="1" class="listItemStackLayout" orientation="vertical">
+                <Label class="labelTitle" [text]="item.title"></Label>
                 <Label class="labelText" [text]="item.text"></Label>
             </StackLayout>
         </GridLayout>
     </ng-template>
-    <GridLayout *tkListItemSwipeTemplate columns="auto, *, auto">
-        <GridLayout columns="*, *, *" col="0" id="left-stack">
+    <GridLayout *tkListItemSwipeTemplate columns="auto, *, auto" class="gridLayoutLayout">
+        <GridLayout columns="*, *" col="0" id="left-stack">
             <GridLayout col="0" class="editGridLayout" (tap)="onLeftSwipeClick($event)" id="btnEdit">
                 <Label text="edit" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
             </GridLayout>
@@ -57,7 +57,7 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
                 <Label text="delete" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
             </GridLayout>
         </GridLayout>
-        <GridLayout columns="*, *, *" col="2" id="right-stack">
+        <GridLayout columns="*" col="2" id="right-stack">
             <GridLayout col="0" class="shareGridLayout" (tap)="onRightSwipeClick($event)" id="btnShare">
                 <Label text="share" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
             </GridLayout>

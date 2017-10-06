@@ -13,12 +13,14 @@ import { RouterExtensions } from "nativescript-angular/router";
 export class MessageDetailComponent implements OnInit {
     item: Message;
     index: number = -1;
+    itemBackup = new Message();
 
     constructor(
         private messageService: MessagesService,
         private route: ActivatedRoute,
         private routerExtensions: RouterExtensions
-    ) { }
+    ) {
+    }
 
     ngOnInit(): void {
         const param = this.route.snapshot.params["id"];
@@ -29,7 +31,11 @@ export class MessageDetailComponent implements OnInit {
         else {
             this.index = +param;
             this.item = this.messageService.getMessage(this.index);
+            console.log("title: " + this.item.title + " / text: " + this.item.text);
         }
+
+        this.itemBackup.title = this.item.title;
+        this.itemBackup.text = this.item.text;
     }
 
     public goBack() {
@@ -41,9 +47,9 @@ export class MessageDetailComponent implements OnInit {
     }
 
     public undo() {
-        if (this.index == -1)
-            this.item = new Message();
-        else
-            this.item = this.messageService.getMessage(this.index);
+        this.item.title = this.itemBackup.title;
+        this.item.text = this.itemBackup.text;
+
+        console.log("undone title: " + this.item.title + " / text: " + this.item.text);
     }
 }

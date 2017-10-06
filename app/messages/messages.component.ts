@@ -16,7 +16,7 @@ import { Ratings } from "nativescript-ratings";
 import * as email from "nativescript-email";
 
 @Component({
-    selector: "ns-items",
+    selector: "messages-listview",
     moduleId: module.id,
     templateUrl: "./messages.component.html",
     styleUrls: ["./messages.component.css"]
@@ -111,8 +111,10 @@ export class MessagesComponent implements OnInit {
     // >> angular-listview-swipe-action-multiple-limits
     public onSwipeCellStarted(args: ListViewEventData) {
         var swipeLimits = args.data.swipeLimits;
-        swipeLimits.threshold = args['mainView'].getMeasuredWidth() * 0.2; // 20% of whole width
-        swipeLimits.left = swipeLimits.right = args['mainView'].getMeasuredWidth() * 0.65 // 65% of whole width
+        const width = args['mainView'].getMeasuredWidth();
+        swipeLimits.threshold = width * 0.2; // 20% of whole width
+        swipeLimits.left = width * 0.4;
+        swipeLimits.right = width * 0.2; 
     }
     // << angular-listview-swipe-action-multiple-limits
 

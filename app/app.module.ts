@@ -6,7 +6,7 @@ import { AppComponent } from "./app.component";
 import { MessagesService } from "./messages/messages.service";
 import { MessagesComponent } from "./messages/messages.component";
 import { MessageDetailComponent } from "./messages/message-detail.component";
-
+import { NativeScriptFormsModule } from "nativescript-angular/forms"
 import { NativeScriptUIListViewModule } from "nativescript-telerik-ui/listview/angular";
 
 // Uncomment and add to NgModule imports if you need to use two-way binding
@@ -22,7 +22,8 @@ import { NativeScriptUIListViewModule } from "nativescript-telerik-ui/listview/a
     imports: [
         NativeScriptModule,
         AppRoutingModule,
-        NativeScriptUIListViewModule
+        NativeScriptUIListViewModule,
+        NativeScriptFormsModule
     ],
     declarations: [
         AppComponent,
