@@ -13,6 +13,12 @@ http://docs.nativescript.org/ui/action-bar
 <ActionBar title="Message reuse" class="action-bar">
     <ActionItem (tap)="onAdd()" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
     </ActionItem>
+    <ActionItem (tap)="onFeedback()" ios.position="right" text="Feedback..." android.position="popup">
+    </ActionItem>
+    <ActionItem (tap)="onRate()" ios.position="right" text="Rate..." android.position="popup">
+    </ActionItem>
+    <ActionItem (tap)="onInfo()" ios.position="right" text="Info" android.position="popup">
+    </ActionItem>
 </ActionBar>
 
 <!--

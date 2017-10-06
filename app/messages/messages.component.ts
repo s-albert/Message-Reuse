@@ -10,6 +10,10 @@ import { View } from "tns-core-modules/ui/core/view";
 import * as SocialShare from "nativescript-social-share";
 import { layout } from "tns-core-modules/utils/utils";
 import { Router } from "@angular/router";
+import { alert, AlertOptions, prompt, PromptOptions, PromptResult, inputType } from "tns-core-modules/ui/dialogs";
+import * as  AppVersion from "nativescript-appversion";
+import { Ratings } from "nativescript-ratings";
+import * as email from "nativescript-email";
 
 @Component({
     selector: "ns-items",
@@ -25,6 +29,18 @@ export class MessagesComponent implements OnInit {
     private mainView: View;
     items: Message[];
 
+    private ratings = new Ratings({
+        // id: "appname-1.0.0",
+        // showOnCount: 5,
+        title: "Please rate",
+        text: "Will you please rate my app?",
+        // agreeButtonText: "Rate Now",
+        // remindButtonText: "Remind Me Later",
+        // declineButtonText: "No Thanks",
+        // androidPackageId: "com.nativescript.demo"
+        // iTunesAppId: "12345"
+    });
+
     // This pattern makes use of Angular’s dependency injection implementation to inject an instance of the ItemService service into this class. 
     // Angular knows about this service because it is included in your app’s main NgModule, defined in app.module.ts.
     constructor(
@@ -33,6 +49,8 @@ export class MessagesComponent implements OnInit {
 
     ngOnInit(): void {
         this.items = this.messagesService.getMessages();
+        this.ratings.init();
+        this.ratings.prompt();
     }
 
     get dataItems(): Message[] {
@@ -126,5 +144,65 @@ export class MessagesComponent implements OnInit {
     public onAdd(args) {
         console.log("Add item tapped.");
         this.router.navigate(['/item', 'new']);
+    }
+
+    public onFeedback(args) {
+        console.log("Feedback item tapped.");
+        email.available()
+            .then((available: boolean) => {
+                console.log("Email available? " + available);
+                if (available) {
+                    AppVersion.getVersionName().then((version: string) => {
+                        let p: PromptOptions = {
+                            title: "Feedback",
+                           // message: "Your message:",
+                            okButtonText: "OK",
+                            cancelButtonText: "Cancel",
+                            // neutralButtonText: "Neutral text",
+                            // defaultText: "",
+                            // inputType: inputType.text
+                        }
+
+                        prompt("I appreciate your feedback:").then((result: PromptResult) => {
+                            if (result.result) {
+                                {
+                                    email.compose({
+                                        subject: "Message reuse " + version,
+                                        body: result.text,
+                                        to: ['app.feedback@live.at']
+                                    }).then(
+                                        function () {
+                                            console.log("Email composer closed");
+                                        }, function (err) {
+                                            console.log("Error: " + err);
+                                        }).catch((error) => { alert("Error: " + error) });
+
+                                }
+                            }
+                        })
+                    })
+                } else {
+                    alert("Email not available");
+                }
+            })
+    }
+
+    public onRate(args) {
+        console.log("Rate item tapped.");
+        this.ratings.prompt();
+    }
+
+    public onInfo(args) {
+        console.log("Info item tapped.");
+        AppVersion.getVersionName().then((v: string) => {
+            console.log("Your app's version is: " + v);
+            let options: AlertOptions = {
+                title: "Info",
+                message: "Message reuse " + v,
+                okButtonText: "OK"
+            };
+
+            alert(options);
+        });
     }
 }
