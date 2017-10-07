@@ -10,12 +10,12 @@ So you can still use template expressions, bindings, templates as well as all th
 The ActionBar is the NativeScript common abstraction over the Android ActionBar and iOS NavigationBar.
 http://docs.nativescript.org/ui/action-bar
 -->
-<ActionBar title="Message reuse" class="action-bar">
+<ActionBar android.icon="res://icon" title="Message reuse" class="action-bar">
     <ActionItem (tap)="onAdd()" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
     </ActionItem>
-    <ActionItem (tap)="onFeedback()" ios.position="right" text="Feedback..." android.position="popup">
+    <ActionItem (tap)="onReorder()" ios.position="right" text="Reorder" android.position="popup">
     </ActionItem>
-    <ActionItem (tap)="onRate()" ios.position="right" text="Rate..." android.position="popup">
+    <ActionItem (tap)="onFeedback()" ios.position="right" text="Feedback..." android.position="popup">
     </ActionItem>
     <ActionItem (tap)="onInfo()" ios.position="right" text="Info" android.position="popup">
     </ActionItem>
@@ -34,12 +34,12 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
 <!-- <GridLayout tkExampleTitle tkToggleNavButton> -->
 <!-- <RadListView [items]="items"> -->
 <RadListView #myListView [items]="dataItems" row="1" selectionBehavior="None" (itemSwipeProgressEnded)="onSwipeCellFinished($event)"
-    (itemSwipeProgressStarted)="onSwipeCellStarted($event)" (itemSwipeProgressChanged)="onCellSwiping($event)" itemReorder="true"
+    (itemSwipeProgressStarted)="onSwipeCellStarted($event)" (itemSwipeProgressChanged)="onCellSwiping($event)" itemReorder="{{isReorder}}"
     (itemReordered)="onItemReordered($event)" swipeActions="true" reorderMode="Drag">
 
     <ng-template tkListItemTemplate let-item="item">
         <GridLayout class="listItemGridLayout" columns="auto, *">
-            <ReorderHandle col="0" verticalAlignment="center">
+            <ReorderHandle col="0" verticalAlignment="center" *ngIf="isReorder">
                 <Image src="res://ic_shortcut_reorder" class="handleImage" stretch="none" verticalAlignment="stretch"></Image>
             </ReorderHandle>
             <StackLayout col="1" class="listItemStackLayout" orientation="vertical">

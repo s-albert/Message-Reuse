@@ -45,7 +45,9 @@ export class MessagesComponent implements OnInit {
     // Angular knows about this service because it is included in your app’s main NgModule, defined in app.module.ts.
     constructor(
         private messagesService: MessagesService,
-        private router: Router) { }
+        private router: Router) { 
+            // throw new Error("Hurra");
+        }
 
     ngOnInit(): void {
         this.items = this.messagesService.getMessages();
@@ -189,9 +191,11 @@ export class MessagesComponent implements OnInit {
             })
     }
 
-    public onRate(args) {
-        console.log("Rate item tapped.");
-        this.ratings.prompt();
+    public isReorder:boolean = false;
+
+    public onReorder(args) {
+        console.log("Reorder item tapped.");
+        this.isReorder = !this.isReorder;
     }
 
     public onInfo(args) {
