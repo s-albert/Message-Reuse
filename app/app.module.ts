@@ -7,7 +7,7 @@ import { MessagesService } from "./messages/messages.service";
 import { MessagesComponent } from "./messages/messages.component";
 import { MessageDetailComponent } from "./messages/message-detail.component";
 import { NativeScriptFormsModule } from "nativescript-angular/forms"
-import { NativeScriptUIListViewModule } from "nativescript-telerik-ui/listview/angular";
+import { NativeScriptUIListViewModule } from "nativescript-pro-ui/listview/angular";
 
 // Uncomment and add to NgModule imports if you need to use two-way binding
 // import { NativeScriptFormsModule } from "nativescript-angular/forms";
