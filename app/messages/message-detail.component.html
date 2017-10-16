@@ -2,7 +2,9 @@
     <NavigationButton android.systemIcon="ic_menu_back" text="Back to ActionBar" (tap)="goBack()"></NavigationButton>
     <ActionItem (tap)="undo()" ios.systemIcon="21" android.systemIcon="ic_menu_revert" android.position="actionBar" ios.position="right"></ActionItem>
 </ActionBar>
-<StackLayout>
-    <TextField hint="title" [(ngModel)]="item.title"></TextField>
-    <TextView [(ngModel)]="item.text"></TextView>
-</StackLayout>
+<GridLayout rows="*, auto, auto, auto">
+    <TextField row="0" hint="title" [(ngModel)]="item.title"></TextField>
+    <TextView row="1" [(ngModel)]="item.text"></TextView>
+    <Label row="2" text="Special features"></Label>
+    <Label row="3" text="#TIME: will"></Label>
+</GridLayout>

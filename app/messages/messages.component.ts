@@ -22,6 +22,7 @@ import * as email from "nativescript-email";
     styleUrls: ["./messages.component.css"]
 })
 export class MessagesComponent implements OnInit {
+    [x: string]: any;
     @ViewChild("myListView") listViewComponent: RadListViewComponent;
     private animationApplied = false;
     private leftItem: View;
@@ -45,9 +46,9 @@ export class MessagesComponent implements OnInit {
     // Angular knows about this service because it is included in your app’s main NgModule, defined in app.module.ts.
     constructor(
         private messagesService: MessagesService,
-        private router: Router) { 
-            // throw new Error("Hurra");
-        }
+        private router: Router) {
+        // throw new Error("Hurra");
+    }
 
     ngOnInit(): void {
         this.items = this.messagesService.getMessages();
@@ -116,7 +117,7 @@ export class MessagesComponent implements OnInit {
         const width = args['mainView'].getMeasuredWidth();
         swipeLimits.threshold = width * 0.2; // 20% of whole width
         swipeLimits.left = width * 0.4;
-        swipeLimits.right = width * 0.2; 
+        swipeLimits.right = width * 0.2;
     }
     // << angular-listview-swipe-action-multiple-limits
 
@@ -140,9 +141,27 @@ export class MessagesComponent implements OnInit {
     }
 
     public onRightSwipeClick(args) {
-        console.log("Button clicked: " + args.object.id + " for item with index: " + this.listViewComponent.listView.items.indexOf(args.object.bindingContext));
-        SocialShare.shareText("I love NativeScript!", "How would you like to share this text?");
+        let index = this.listViewComponent.listView.items.indexOf(args.object.bindingContext);
+        console.log("Button clicked: " + args.object.id + " for item with index: " + index);
+
+        let message = this.items[index];
+
+        let text = this.convertText(message.text);
+
+        if (text.startsWith("http")) {
+            SocialShare.shareUrl(text, message.title, "How would you like to share the url of " + message.title + "?");
+        } else {
+            SocialShare.shareText(text, "How would you like to share " + message.title + "?");
+        }
+
         this.listViewComponent.listView.notifySwipeToExecuteFinished();
+    }
+
+    private convertText(text: string): string {
+        let text1 = text.replace("#DATE", new Date().toLocaleDateString());
+        let text2 = text1.replace("#TIME", new Date().toLocaleTimeString());
+
+        return text2;
     }
 
     public onAdd(args) {
@@ -159,7 +178,7 @@ export class MessagesComponent implements OnInit {
                     AppVersion.getVersionName().then((version: string) => {
                         let p: PromptOptions = {
                             title: "Feedback",
-                           // message: "Your message:",
+                            // message: "Your message:",
                             okButtonText: "OK",
                             cancelButtonText: "Cancel",
                             // neutralButtonText: "Neutral text",
@@ -191,7 +210,7 @@ export class MessagesComponent implements OnInit {
             })
     }
 
-    public isReorder:boolean = false;
+    public isReorder: boolean = false;
 
     public onReorder(args) {
         console.log("Reorder item tapped.");
