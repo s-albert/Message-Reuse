@@ -2,9 +2,10 @@
     <NavigationButton android.systemIcon="ic_menu_back" text="Back to ActionBar" (tap)="goBack()"></NavigationButton>
     <ActionItem (tap)="undo()" ios.systemIcon="21" android.systemIcon="ic_menu_revert" android.position="actionBar" ios.position="right"></ActionItem>
 </ActionBar>
-<GridLayout rows="*, auto, auto, auto">
+<GridLayout rows="auto, *, auto, auto, auto">
     <TextField row="0" hint="title" [(ngModel)]="item.title"></TextField>
-    <TextView row="1" [(ngModel)]="item.text"></TextView>
-    <Label row="2" text="Special features"></Label>
-    <Label row="3" text="#TIME: will"></Label>
+    <TextView row="1" hint="message" [(ngModel)]="item.text"></TextView>
+    <Label row="2" text="Special features:"></Label>
+    <Label row="3" text="#TIME: insert local time"></Label>
+    <Label row="4" text="#DATE: insert local date"></Label>
 </GridLayout>

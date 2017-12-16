@@ -14,6 +14,8 @@ import { alert, AlertOptions, prompt, PromptOptions, PromptResult, inputType } f
 import * as  AppVersion from "nativescript-appversion";
 import { Ratings } from "nativescript-ratings";
 import * as email from "nativescript-email";
+import * as moment from "moment";
+import * as platformModule from "tns-core-modules/platform";
 
 @Component({
     selector: "messages-listview",
@@ -158,8 +160,11 @@ export class MessagesComponent implements OnInit {
     }
 
     private convertText(text: string): string {
-        let text1 = text.replace("#DATE", new Date().toLocaleDateString());
-        let text2 = text1.replace("#TIME", new Date().toLocaleTimeString());
+        console.log("moment locale1: " + moment().locale() + " / " + platformModule.device.language);
+        let m = moment().locale(platformModule.device.language);
+        console.log("moment locale2: " + m.locale());
+        let text1 = text.replace("#DATE", m.format("ll"));
+        let text2 = text1.replace("#TIME", m.format("LT"));
 
         return text2;
     }
