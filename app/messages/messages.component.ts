@@ -15,6 +15,10 @@ import * as  AppVersion from "nativescript-appversion";
 import { Ratings } from "nativescript-ratings";
 import * as email from "nativescript-email";
 import * as moment from "moment";
+// Find the following line in package.json of moment:
+// "main": "./moment.js", and change it is follows "main": "moment.js",
+// Then moment().locale() can be set properly
+
 import * as platformModule from "tns-core-modules/platform";
 
 @Component({
@@ -160,9 +164,8 @@ export class MessagesComponent implements OnInit {
     }
 
     private convertText(text: string): string {
-        console.log("moment locale1: " + moment().locale() + " / " + platformModule.device.language);
         let m = moment().locale(platformModule.device.language);
-        console.log("moment locale2: " + m.locale());
+        console.log("moment locale: " + m.locale());
         let text1 = text.replace("#DATE", m.format("ll"));
         let text2 = text1.replace("#TIME", m.format("LT"));
 
