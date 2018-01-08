@@ -1,5 +1,4 @@
 .listItemStackLayout {
-    background-color: white;
     padding-left: 5;
 }
 
@@ -32,6 +31,7 @@
 }
 
 .listItemGridLayout {
+    background-color: white;
     padding-top: 16;
     padding-bottom: 16;
 }
