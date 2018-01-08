@@ -121,9 +121,9 @@ export class MessagesComponent implements OnInit {
     public onSwipeCellStarted(args: ListViewEventData) {
         var swipeLimits = args.data.swipeLimits;
         const width = args['mainView'].getMeasuredWidth();
-        swipeLimits.threshold = width * 0.2; // 20% of whole width
-        swipeLimits.left = width * 0.4;
-        swipeLimits.right = width * 0.2;
+        swipeLimits.threshold = width * 0.3; // 20% of whole width
+        swipeLimits.left = width * 0.6;
+        swipeLimits.right = width * 0.3;
     }
     // << angular-listview-swipe-action-multiple-limits
 

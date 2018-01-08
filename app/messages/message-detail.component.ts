@@ -9,6 +9,7 @@ import { RouterExtensions } from "nativescript-angular/router";
     selector: "ns-details",
     moduleId: module.id,
     templateUrl: "./message-detail.component.html",
+    styleUrls: ["./message-detail.component.css"]
 })
 export class MessageDetailComponent implements OnInit {
     item: Message;

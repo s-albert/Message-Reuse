@@ -10,7 +10,7 @@ So you can still use template expressions, bindings, templates as well as all th
 The ActionBar is the NativeScript common abstraction over the Android ActionBar and iOS NavigationBar.
 http://docs.nativescript.org/ui/action-bar
 -->
-<ActionBar android.icon="res://icon" title="Message reuse" class="action-bar">
+<ActionBar title="Message reuse" class="action-bar" >
     <ActionItem (tap)="onAdd()" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
     </ActionItem>
     <ActionItem (tap)="onReorder()" ios.position="right" text="Reorder" android.position="popup">
@@ -37,15 +37,16 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
     (itemSwipeProgressEnded)="onSwipeCellFinished($event)"
     (itemSwipeProgressStarted)="onSwipeCellStarted($event)" 
     (itemSwipeProgressChanged)="onCellSwiping($event)" itemReorder="{{isReorder}}"
-    (itemReordered)="onItemReordered($event)" swipeActions="true" reorderMode="Drag">
+    (itemReordered)="onItemReordered($event)" swipeActions="{{!isReorder}}" reorderMode="Drag">
 
     <ng-template tkListItemTemplate let-item="item">
-        <GridLayout class="listItemGridLayout" columns="auto, *">
+        <GridLayout class="listItemGridLayout" columns="auto, auto, *">
             <ReorderHandle col="0" verticalAlignment="center" *ngIf="isReorder">
-                <Image src="res://ic_shortcut_reorder" class="handleImage" stretch="none" verticalAlignment="stretch"></Image>
+                <Image src="res://ic_stat_reorder" class="handleImage" stretch="none" ></Image>
             </ReorderHandle>
-            <StackLayout col="1" class="listItemStackLayout" orientation="vertical">
-                <Label class="labelTitle" [text]="item.title"></Label>
+            <Image class="listItemImageLayout" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
+            <StackLayout col="2" class="listItemStackLayout" orientation="vertical">
+                <Label *ngIf="item.title" class="labelTitle" [text]="item.title"></Label>
                 <Label class="labelText" [text]="item.text"></Label>
             </StackLayout>
         </GridLayout>

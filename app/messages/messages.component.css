@@ -1,33 +1,36 @@
 .listItemStackLayout {
-    padding-left: 5;
+    padding-left: 8;
+}
+
+.listItemImageLayout {
+    margin-left: 16;
 }
 
 .labelTitle {
-    font-size: 14;
     font-weight: bold;
 }
 
 .labelText {
-    font-size: 12;
 }
 
 .shareGridLayout {
-    background-color: #0099ff;
+    background-color:blue;
     padding: 16;
 }
 
 .deleteGridLayout {
-    background-color: red;
+    background-color:red;
     padding: 16;
 }
 
 .editGridLayout {
-    background-color: #99FF66;
+    background-color: green;
     padding: 16;
 }
 
 .swipetemplateLabel {
-    font-size: 15;
+    color: white;
+    font-weight: bold;
 }
 
 .listItemGridLayout {
@@ -37,9 +40,10 @@
 }
 
 .handleImage {
-    margin: 16;
+    margin-left: 16;
 }
 
 .gridLayoutLayout {
     background-color: white;
 }
+
