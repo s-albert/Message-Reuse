@@ -10,7 +10,7 @@ import { View } from "tns-core-modules/ui/core/view";
 import * as SocialShare from "nativescript-social-share";
 import { layout } from "tns-core-modules/utils/utils";
 import { Router } from "@angular/router";
-import { alert, AlertOptions, prompt, PromptOptions, PromptResult, inputType } from "tns-core-modules/ui/dialogs";
+import { alert, AlertOptions, confirm, ConfirmOptions, prompt, PromptOptions, PromptResult, inputType } from "tns-core-modules/ui/dialogs";
 import * as  AppVersion from "nativescript-appversion";
 import { Ratings } from "nativescript-ratings";
 import * as email from "nativescript-email";
@@ -139,8 +139,20 @@ export class MessagesComponent implements OnInit {
     public onLeftSwipeClick(args: ListViewEventData) {
         let index = this.listViewComponent.listView.items.indexOf(args.object.bindingContext);
         console.log("Button clicked: " + args.object.id + " for item with index: " + index);
-        if (args.object.id == "btnDelete")
-            this.messagesService.deleteMessage(index);
+        if (args.object.id == "btnDelete") {
+            let options: ConfirmOptions = {
+                title: "Delete",
+                message: "Are you sure you want to delete the message " + this.items[index].title + "?",
+                okButtonText: "Yes",
+                cancelButtonText: "No"
+            };
+
+            confirm(options).then((result: boolean) => {
+                if (result) {
+                    this.messagesService.deleteMessage(index);
+                }
+            });
+        }
         else
             this.router.navigate(['/item', index]);
         this.listViewComponent.listView.notifySwipeToExecuteFinished();

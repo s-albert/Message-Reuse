@@ -1,9 +1,9 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewChild, ElementRef } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-
 import { Message } from "./message";
 import { MessagesService } from "./messages.service";
 import { RouterExtensions } from "nativescript-angular/router";
+import { confirm, ConfirmOptions, alert, AlertOptions } from "tns-core-modules/ui/dialogs";
 
 @Component({
     selector: "ns-details",
@@ -35,22 +35,62 @@ export class MessageDetailComponent implements OnInit {
             console.log("title: " + this.item.title + " / text: " + this.item.text);
         }
 
+        this.backup();
+    }
+
+    private backup():void {
         this.itemBackup.title = this.item.title;
         this.itemBackup.text = this.item.text;
     }
 
-    public goBack() {
-        if (this.index == -1)
-            this.messageService.addMessage(this.item);
-        else
-            this.messageService.saveMessages();
-        this.routerExtensions.backToPreviousPage();
+    public save() {
+
+        if (this.item.text.length > 0) {
+            if (this.index == -1)
+                this.messageService.addMessage(this.item);
+            else
+                this.messageService.saveMessages();
+
+            this.backup();
+        } else {
+            let options = {
+                title: "Save",
+                message: "The message text must not be empty.",
+                okButtonText: "OK"
+            };
+
+            alert(options).then(() => {
+                console.log("Validation failed.");
+            });
+        }
+    }
+
+    private isDirty(): boolean {
+        return this.item.title != this.itemBackup.title || this.item.text != this.itemBackup.text;
     }
 
     public undo() {
         this.item.title = this.itemBackup.title;
         this.item.text = this.itemBackup.text;
+    }
 
-        console.log("undone title: " + this.item.title + " / text: " + this.item.text);
+    public goBack() {
+        let options = {
+            title: "Cancel",
+            message: "Are you sure you want to discard the changes?",
+            okButtonText: "Yes",
+            cancelButtonText: "No"
+        };
+
+        if (this.isDirty()) {
+            confirm(options).then((result: boolean) => {
+                if (result) {
+                    this.undo();
+                    this.routerExtensions.backToPreviousPage();
+                }
+            });
+        }
+        else
+            this.routerExtensions.backToPreviousPage();
     }
 }

@@ -47,7 +47,7 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
             <Image class="listItemImageLayout" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
             <StackLayout col="2" class="listItemStackLayout" orientation="vertical">
                 <Label *ngIf="item.title" class="labelTitle" [text]="item.title"></Label>
-                <Label class="labelText" [text]="item.text"></Label>
+                <Label class="labelText" [text]="item.text" textWrap="{{!item.title}}"></Label>
             </StackLayout>
         </GridLayout>
     </ng-template>
