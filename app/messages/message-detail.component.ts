@@ -73,7 +73,7 @@ export class MessageDetailComponent implements OnInit, AfterViewInit {
         }
     }
 
-    private isDirty(): boolean {
+    public isDirty(): boolean {
         return this.item.title != this.itemBackup.title || this.item.text != this.itemBackup.text;
     }
 
