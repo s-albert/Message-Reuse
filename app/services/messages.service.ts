@@ -17,7 +17,9 @@ import {
 @Injectable()
 export class MessagesService {
     private messages: Message[];
-    private sampleMessages: Message[] = new Array<Message>({title:'Sample 1', text:'Sorry, I am late, but will be there soon...'},{title:'Sample 2', text:'Is is #TIME. I am shopping. Do you want me to buy anything for you?'});
+    private sampleMessages: Message[] = new Array<Message>(
+        {title:'', text:'>>> Swipe left to edit or delete messages. Swipe right to share messages. <<<'},
+        {title:'Sample', text:'Is is #TIME. Sorry, I am late, but will be there soon...'});
 
     getMessages(): Message[] {
         if (this.messages == null || this.messages.length == 0) {
