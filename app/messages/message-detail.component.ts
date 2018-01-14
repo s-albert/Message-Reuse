@@ -1,9 +1,10 @@
-import { Component, OnInit, ViewChild, ElementRef } from "@angular/core";
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { Message } from "./message";
-import { MessagesService } from "./messages.service";
+import { Message } from "../services/message";
+import { MessagesService } from "../services/messages.service";
 import { RouterExtensions } from "nativescript-angular/router";
 import { confirm, ConfirmOptions, alert, AlertOptions } from "tns-core-modules/ui/dialogs";
+import { AdmobService } from "../services/admob.service";
 
 @Component({
     selector: "ns-details",
@@ -11,13 +12,20 @@ import { confirm, ConfirmOptions, alert, AlertOptions } from "tns-core-modules/u
     templateUrl: "./message-detail.component.html",
     styleUrls: ["./message-detail.component.css"]
 })
-export class MessageDetailComponent implements OnInit {
+export class MessageDetailComponent implements OnInit, AfterViewInit {
+    
+    ngAfterViewInit(): void {
+        console.log("ngAfterViewInit");
+        this.admobService.createInterstitial();
+    }
+
     item: Message;
     index: number = -1;
     itemBackup = new Message();
 
     constructor(
         private messageService: MessagesService,
+        private admobService: AdmobService,
         private route: ActivatedRoute,
         private routerExtensions: RouterExtensions
     ) {

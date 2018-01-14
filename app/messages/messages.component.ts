@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild } from "@angular/core";
-
-import { Message } from "./message";
-import { MessagesService } from "./messages.service";
+import { Message } from "../services/message";
+import { MessagesService } from "../services/messages.service";
 import { ObservableArray } from "tns-core-modules/data/observable-array/observable-array";
 import { Observable } from "tns-core-modules/data/observable/observable";
 import { ListViewEventData, RadListView } from "nativescript-pro-ui/listview";

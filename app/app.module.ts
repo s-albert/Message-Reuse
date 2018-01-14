@@ -3,7 +3,9 @@ import { NativeScriptModule } from "nativescript-angular/nativescript.module";
 import { AppRoutingModule } from "./app.routing";
 import { AppComponent } from "./app.component";
 
-import { MessagesService } from "./messages/messages.service";
+import { MessagesService } from "./services/messages.service";
+import { AdmobService } from './services/admob.service';
+
 import { MessagesComponent } from "./messages/messages.component";
 import { MessageDetailComponent } from "./messages/message-detail.component";
 import { NativeScriptFormsModule } from "nativescript-angular/forms"
@@ -31,7 +33,8 @@ import { NativeScriptUIListViewModule } from "nativescript-pro-ui/listview/angul
         MessageDetailComponent
     ],
     providers: [
-        MessagesService
+        MessagesService,
+        AdmobService
     ],
     schemas: [
         NO_ERRORS_SCHEMA

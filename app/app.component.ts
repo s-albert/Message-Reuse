@@ -1,4 +1,5 @@
-import { Component } from "@angular/core";
+import { Component, AfterViewInit } from "@angular/core";
+import { AdmobService } from "./services/admob.service";
 
 @Component({
     selector: "ns-app",
@@ -6,4 +7,16 @@ import { Component } from "@angular/core";
     styleUrls: ["app.component.css"]
 })
 
-export class AppComponent { }
+export class AppComponent implements AfterViewInit {
+
+    ngAfterViewInit(): void {
+        console.log("ngAfterViewInit");
+        setTimeout(() => {
+            this.admobService.createBanner();
+        }, 1000);
+    }
+
+    constructor(
+        private admobService: AdmobService) {
+    }
+}
