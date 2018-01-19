@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import * as Admob from "nativescript-admob";
 
 const maxCounter: number = 5;
+const isTesting = false;
 
 @Injectable()
 export class AdmobService {
@@ -16,7 +17,7 @@ export class AdmobService {
 
   public createBanner() {
     Admob.createBanner({
-      testing: true,
+      testing: isTesting,
       size: Admob.AD_SIZE.SMART_BANNER,
       iosBannerId: this.iosBannerId,
       androidBannerId: this.androidBannerId,
@@ -49,7 +50,7 @@ export class AdmobService {
     this.counter = (this.counter + 1) % maxCounter;
     if (this.counter == 0) {
       Admob.createInterstitial({
-        testing: true,
+        testing: isTesting,
         iosInterstitialId: this.iosInterstitialId,
         androidInterstitialId: this.androidInterstitialId,
         iosTestDeviceIds: ["yourTestDeviceUDIDs"]
