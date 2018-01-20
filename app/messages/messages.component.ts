@@ -242,7 +242,7 @@ export class MessagesComponent implements OnInit {
             console.log("Your app's version is: " + v);
             let options: AlertOptions = {
                 title: "Info",
-                message: "Message reuse " + v,
+                message: "Message reuse " + v + " by S.Albert",
                 okButtonText: "OK"
             };
 

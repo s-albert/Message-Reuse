@@ -6,8 +6,9 @@
   "readme": "NativeScript Application",
   "repository": "<fill-your-repository-here>",
   "scripts": {
+    "start": "tns run",
     "build": "tns build android --bundle --env.uglify",
-    "release": "tns build android --bundle --env.uglify --release --key-store-path message-reuse.keystore --key-store-password <your-key-store-password> --key-store-alias <your-alias-name> --key-store-alias-password <your-alias-password>"
+    "release": "tns build android --bundle --env.uglify --release --key-store-path message-reuse.keystore --key-store-password keystore  --key-store-alias alias_name --key-store-alias-password keystore"
   },
   "nativescript": {
     "id": "org.nativescript.MessageReuse",
