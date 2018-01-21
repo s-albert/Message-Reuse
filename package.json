@@ -1,6 +1,6 @@
 {
   "name": "messagereuse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "NativeScript Application",
   "license": "SEE LICENSE IN <your-license-filename>",
   "readme": "NativeScript Application",
@@ -8,10 +8,10 @@
   "scripts": {
     "start": "tns run",
     "build": "tns build android --bundle --env.uglify",
-    "release": "tns build android --bundle --env.uglify --release --key-store-path message-reuse.keystore --key-store-password keystore  --key-store-alias alias_name --key-store-alias-password keystore"
+    "release": "tns build android --bundle --env.uglify --release --key-store-path message-reuse.keystore --key-store-password keystore4as  --key-store-alias alias_name --key-store-alias-password keystore4as"
   },
   "nativescript": {
-    "id": "org.nativescript.MessageReuse",
+    "id": "at.salbert.MessageReuse",
     "tns-android": {
       "version": "3.4.1"
     }
