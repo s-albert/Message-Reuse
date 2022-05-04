@@ -1,0 +1,65 @@
+{
+  "name": "messagereuse",
+  "version": "1.1.0",
+  "description": "NativeScript Application",
+  "license": "SEE LICENSE IN <your-license-filename>",
+  "readme": "NativeScript Application",
+  "repository": "<fill-your-repository-here>",
+  "scripts": {
+    "start": "tns run",
+    "build": "tns build android --bundle --env.uglify",
+    "release": "tns build android --bundle --env.uglify --release --key-store-path message-reuse.keystore --key-store-password keystore4as  --key-store-alias alias_name --key-store-alias-password keystore4as"
+  },
+  "nativescript": {
+    "id": "at.salbert.MessageReuse",
+    "tns-android": {
+      "version": "6.0.0"
+    }
+  },
+  "dependencies": {
+    "@angular/animations": "8.0.0",
+    "@angular/common": "8.0.0",
+    "@angular/compiler": "8.0.0",
+    "@angular/core": "8.0.0",
+    "@angular/forms": "8.0.0",
+    "@angular/http": "8.0.0-beta.10",
+    "@angular/platform-browser": "8.0.0",
+    "@angular/platform-browser-dynamic": "8.0.0",
+    "@angular/router": "8.0.0",
+    "allow-publish": "^1.0.4",
+    "moment": "^2.20.1",
+    "nativescript-admob": "^1.3.2",
+    "nativescript-angular": "8.0.2",
+    "nativescript-appversion": "^1.4.1",
+    "nativescript-email": "^1.5.1",
+    "nativescript-pro-ui": "^3.1.4",
+    "nativescript-ratings": "^1.0.1",
+    "nativescript-social-share": "^1.4.0",
+    "nativescript-theme-core": "^1.0.4",
+    "reflect-metadata": "~0.1.8",
+    "rxjs": "6.3.3",
+    "tns-core-modules": "6.0.1",
+    "zone.js": "0.9.1"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "8.0.0",
+    "@ngtools/webpack": "8.0.0",
+    "babel-traverse": "6.4.5",
+    "babel-types": "6.4.5",
+    "babylon": "6.4.5",
+    "copy-webpack-plugin": "~4.3.0",
+    "css-loader": "~0.28.7",
+    "extract-text-webpack-plugin": "~3.0.2",
+    "lazy": "1.0.11",
+    "nativescript-dev-webpack": "1.0.1",
+    "nativescript-worker-loader": "~0.8.1",
+    "raw-loader": "~0.5.1",
+    "resolve-url-loader": "~2.2.1",
+    "typescript": "3.4.5",
+    "uglifyjs-webpack-plugin": "~1.1.6",
+    "webpack": "~3.10.0",
+    "webpack-bundle-analyzer": "^2.9.1",
+    "webpack-sources": "~1.1.0"
+  },
+  "author": "S.Albert"
+}
