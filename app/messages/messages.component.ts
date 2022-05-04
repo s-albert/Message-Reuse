@@ -5,11 +5,10 @@ import { ObservableArray } from "tns-core-modules/data/observable-array/observab
 import { Observable } from "tns-core-modules/data/observable/observable";
 import { ListViewEventData, RadListView } from "nativescript-pro-ui/listview";
 import { RadListViewComponent } from "nativescript-pro-ui/listview/angular";
-import { View } from "tns-core-modules/ui/core/view";
+import { View, Dialogs, ConfirmOptions, PromptOptions, PromptResult, AlertOptions } from '@nativescript/core';
 import * as SocialShare from "nativescript-social-share";
 import { layout } from "tns-core-modules/utils/utils";
 import { Router } from "@angular/router";
-import { alert, AlertOptions, confirm, ConfirmOptions, prompt, PromptOptions, PromptResult, inputType } from "tns-core-modules/ui/dialogs";
 import * as  AppVersion from "nativescript-appversion";
 import { Ratings } from "nativescript-ratings";
 import * as email from "nativescript-email";
@@ -18,7 +17,7 @@ import * as moment from "moment";
 // "main": "./moment.js", and change it is follows "main": "moment.js",
 // Then moment().locale() can be set properly
 
-import * as platformModule from "tns-core-modules/platform";
+import * as platformModule from '@nativescript/core/platform';
 
 @Component({
     selector: "messages-listview",
@@ -58,7 +57,7 @@ export class MessagesComponent implements OnInit {
     ngOnInit(): void {
         this.items = this.messagesService.getMessages();
         this.ratings.init();
-        this.ratings.prompt();
+        this.ratings.Dialogs.prompt();
     }
 
     get dataItems(): Message[] {
@@ -146,7 +145,7 @@ export class MessagesComponent implements OnInit {
                 cancelButtonText: "No"
             };
 
-            confirm(options).then((result: boolean) => {
+            Dialogs.confirm(options).then((result: boolean) => {
                 if (result) {
                     this.messagesService.deleteMessage(index);
                 }
@@ -205,7 +204,7 @@ export class MessagesComponent implements OnInit {
                             // inputType: inputType.text
                         }
 
-                        prompt("I appreciate your feedback:").then((result: PromptResult) => {
+                        Dialogs.prompt("I appreciate your feedback:").then((result: PromptResult) => {
                             if (result.result) {
                                 {
                                     email.compose({
@@ -217,14 +216,14 @@ export class MessagesComponent implements OnInit {
                                             console.log("Email composer closed");
                                         }, function (err) {
                                             console.log("Error: " + err);
-                                        }).catch((error) => { alert("Error: " + error) });
+                                        }).catch((error) => { Dialogs.alert("Error: " + error) });
 
                                 }
                             }
                         })
                     })
                 } else {
-                    alert("Email not available");
+                    Dialogs.alert("Email not available");
                 }
             })
     }
@@ -246,7 +245,7 @@ export class MessagesComponent implements OnInit {
                 okButtonText: "OK"
             };
 
-            alert(options);
+            Dialogs.alert(options);
         });
     }
 }

@@ -1,5 +1,5 @@
 import { NgModule, NO_ERRORS_SCHEMA } from "@angular/core";
-import { NativeScriptModule } from "nativescript-angular/nativescript.module";
+import { NativeScriptModule, NativeScriptFormsModule } from "@nativescript/angular";
 import { AppRoutingModule } from "./app.routing";
 import { AppComponent } from "./app.component";
 
@@ -8,7 +8,6 @@ import { AdmobService } from './services/admob.service';
 
 import { MessagesComponent } from "./messages/messages.component";
 import { MessageDetailComponent } from "./messages/message-detail.component";
-import { NativeScriptFormsModule } from "nativescript-angular/forms"
 import { NativeScriptUIListViewModule } from "nativescript-pro-ui/listview/angular";
 
 // Uncomment and add to NgModule imports if you need to use two-way binding

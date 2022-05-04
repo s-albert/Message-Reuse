@@ -2,8 +2,8 @@ import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from "@angula
 import { ActivatedRoute } from "@angular/router";
 import { Message } from "../services/message";
 import { MessagesService } from "../services/messages.service";
-import { RouterExtensions } from "nativescript-angular/router";
-import { confirm, ConfirmOptions, alert, AlertOptions } from "tns-core-modules/ui/dialogs";
+import { RouterExtensions } from "@nativescript/angular";
+import { Dialogs } from '@nativescript/core';
 import { AdmobService } from "../services/admob.service";
 
 @Component({
@@ -67,7 +67,7 @@ export class MessageDetailComponent implements OnInit, AfterViewInit {
                 okButtonText: "OK"
             };
 
-            alert(options).then(() => {
+            Dialogs.alert(options).then(() => {
                 console.log("Validation failed.");
             });
         }
@@ -91,7 +91,7 @@ export class MessageDetailComponent implements OnInit, AfterViewInit {
         };
 
         if (this.isDirty()) {
-            confirm(options).then((result: boolean) => {
+            Dialogs.confirm(options).then((result: boolean) => {
                 if (result) {
                     this.undo();
                     this.routerExtensions.backToPreviousPage();
