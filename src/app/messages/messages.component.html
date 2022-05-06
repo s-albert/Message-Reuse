@@ -1,8 +1,8 @@
 <!--
-The template defines the view of the component - what is actually rendered. 
-In NativeScript applications the template is defined with XML using NativeScript UI elements. 
+The template defines the view of the component - what is actually rendered.
+In NativeScript applications the template is defined with XML using NativeScript UI elements.
 It is different from HTML. So instead of <input>, <span>, <div> etc. - we have <TextField>, <Label> and layouts.
-The important thing is that although the elements are different - all of the Angular’s template syntax works exactly the same. 
+The important thing is that although the elements are different - all of the Angular’s template syntax works exactly the same.
 So you can still use template expressions, bindings, templates as well as all the built-in directives.
 -->
 
@@ -31,21 +31,21 @@ These components make use of several CSS class names that are part of the Native
 core theme, such as p-20, btn, h2, and list-group. You can view a full list of the
 class names available for styling your app at https://docs.nativescript.org/ui/theme.
 -->
-<StackLayout>
+
 <!-- <RadListView [items]="items"> -->
-<RadListView #myListView [items]="dataItems" row="1" selectionBehavior="None" 
+<RadListView #myListView [items]="dataItems" row="1" selectionBehavior="None"
     (itemSwipeProgressEnded)="onSwipeCellFinished($event)"
-    (itemSwipeProgressStarted)="onSwipeCellStarted($event)" 
+    (itemSwipeProgressStarted)="onSwipeCellStarted($event)"
     (itemSwipeProgressChanged)="onCellSwiping($event)" itemReorder="{{isReorder}}"
     (itemReordered)="onItemReordered($event)" swipeActions="{{!isReorder}}" reorderMode="Drag">
 
     <ng-template tkListItemTemplate let-item="item">
         <GridLayout class="listItemGridLayout" columns="auto, auto, *">
             <ReorderHandle col="0" verticalAlignment="center" *ngIf="isReorder">
-                <Image src="res://ic_stat_reorder" class="handleImage" stretch="none" ></Image>
+                <Image aria-label="reorder" src="res://ic_stat_reorder" class="handleImage" stretch="none" ></Image>
             </ReorderHandle>
-            <Image class="listItemImageLayout" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
-            <StackLayout col="2" class="listItemStackLayout" orientation="vertical">
+            <Image aria-label="message" class="listItemImageLayout" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
+            <StackLayout *ngIf="item" col="2" class="listItemStackLayout" orientation="vertical">
                 <Label *ngIf="item.title" class="labelTitle" [text]="item.title"></Label>
                 <Label class="labelText" [text]="item.text" textWrap="{{!item.title}}"></Label>
             </StackLayout>
@@ -67,4 +67,4 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
         </GridLayout>
     </GridLayout>
 </RadListView>
-</StackLayout>
+

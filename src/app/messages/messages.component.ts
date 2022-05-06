@@ -16,6 +16,7 @@ import * as moment from  "moment";
 // Then moment().locale() can be set properly
 
 import * as platformModule from '@nativescript/core/platform';
+import { Router } from "@angular/router";
 
 @Component({
     selector: "messages-listview",
@@ -35,14 +36,13 @@ export class MessagesComponent implements OnInit {
     // This pattern makes use of Angular’s dependency injection implementation to inject an instance of the ItemService service into this class.
     // Angular knows about this service because it is included in your app’s main NgModule, defined in app.module.ts.
     constructor(
-        private messagesService: MessagesService) {
+        private messagesService: MessagesService,
+        private router: Router) {
         // throw new Error("Hurra");
     }
 
     ngOnInit(): void {
         this.items = this.messagesService.getMessages();
-        this.ratings.init();
-        this.ratings.prompt();
     }
 
     get dataItems(): Message[] {
@@ -172,46 +172,46 @@ export class MessagesComponent implements OnInit {
         this.router.navigate(['/item', 'new']);
     }
 
-    public onFeedback(args) {
-        console.log("Feedback item tapped.");
-        email.available()
-            .then((available: boolean) => {
-                console.log("Email available? " + available);
-                if (available) {
-                    AppVersion.getVersionName().then((version: string) => {
-                        let p: PromptOptions = {
-                            title: "Feedback",
-                            // message: "Your message:",
-                            okButtonText: "OK",
-                            cancelButtonText: "Cancel",
-                            // neutralButtonText: "Neutral text",
-                            // defaultText: "",
-                            // inputType: inputType.text
-                        }
+    // public onFeedback(args) {
+    //     console.log("Feedback item tapped.");
+    //     email.available()
+    //         .then((available: boolean) => {
+    //             console.log("Email available? " + available);
+    //             if (available) {
+    //                 AppVersion.getVersionName().then((version: string) => {
+    //                     let p: PromptOptions = {
+    //                         title: "Feedback",
+    //                         // message: "Your message:",
+    //                         okButtonText: "OK",
+    //                         cancelButtonText: "Cancel",
+    //                         // neutralButtonText: "Neutral text",
+    //                         // defaultText: "",
+    //                         // inputType: inputType.text
+    //                     }
 
-                        Dialogs.prompt("I appreciate your feedback:").then((result: PromptResult) => {
-                            if (result.result) {
-                                {
-                                    email.compose({
-                                        subject: "Message reuse " + version,
-                                        body: result.text,
-                                        to: ['app.feedback@live.at']
-                                    }).then(
-                                        function () {
-                                            console.log("Email composer closed");
-                                        }, function (err) {
-                                            console.log("Error: " + err);
-                                        }).catch((error) => { Dialogs.alert("Error: " + error) });
+    //                     Dialogs.prompt("I appreciate your feedback:").then((result: PromptResult) => {
+    //                         if (result.result) {
+    //                             {
+    //                                 email.compose({
+    //                                     subject: "Message reuse " + version,
+    //                                     body: result.text,
+    //                                     to: ['app.feedback@live.at']
+    //                                 }).then(
+    //                                     function () {
+    //                                         console.log("Email composer closed");
+    //                                     }, function (err) {
+    //                                         console.log("Error: " + err);
+    //                                     }).catch((error) => { Dialogs.alert("Error: " + error) });
 
-                                }
-                            }
-                        })
-                    })
-                } else {
-                    Dialogs.alert("Email not available");
-                }
-            })
-    }
+    //                             }
+    //                         }
+    //                     })
+    //                 })
+    //             } else {
+    //                 Dialogs.alert("Email not available");
+    //             }
+    //         })
+    // }
 
     public isReorder: boolean = false;
 

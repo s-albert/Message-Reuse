@@ -1,23 +1,26 @@
-// Add your native dependencies here:
+// You can add your native dependencies here
+dependencies {
+//  implementation 'androidx.multidex:multidex:2.0.1'
+}
 
-// Uncomment to add recyclerview-v7 dependency
-//dependencies {
-//	compile 'com.android.support:recyclerview-v7:+'
-//}
+android {
+  compileSdkVersion 31
+  buildToolsVersion "31.0.0"
+  // ndkVersion ""
 
-android {  
-  defaultConfig {  
+  defaultConfig {
+    applicationId = "at.salbert.MessageReuse"
+    minSdkVersion 17
+    targetSdkVersion 31
+
+    // Version Information
+    versionCode 2
+    versionName "2.0.0"
+
     generatedDensities = []
-    applicationId = "at.salbert.MessageReuse"  
-  }  
-  aaptOptions {  
-    additionalParameters "--no-version-vectors"  
-  }  
-} 
+  }
 
-def settingsGradlePath = "$rootDir/../../app/App_Resources/Android/settings.gradle";
-def settingsGradleFile = new File(settingsGradlePath);
-if(settingsGradleFile.exists())
-{
-    apply from: settingsGradleFile;
+  aaptOptions {
+    additionalParameters "--no-version-vectors"
+  }
 }

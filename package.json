@@ -2,13 +2,13 @@
   "name": "messagereuse",
   "version": "2.0.0",
   "description": "NativeScript Application",
-  "license": "SEE LICENSE IN <your-license-filename>",
+  "license": "SEE LICENSE IN licence.txt",
   "readme": "NativeScript Application",
   "repository": "<fill-your-repository-here>",
   "scripts": {
     "start": "ns run android",
-    "build": "ns build android --bundle",
-    "release": "ns build android --bundle --release --key-store-path message-reuse.keystore --key-store-password keystore4as  --key-store-alias alias_name --key-store-alias-password keystore4as"
+    "build": "ns build android",
+    "release": "ns build android --release --key-store-path message-reuse.keystore --key-store-password keystore4as --key-store-alias alias_name --key-store-alias-password keystore4as"
   },
   "dependencies": {
     "@angular/animations": "~13.2.7",

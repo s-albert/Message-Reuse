@@ -18,7 +18,7 @@ import {
 export class MessagesService {
     private messages: Message[];
     private sampleMessages: Message[] = new Array<Message>(
-        {title:'', text:'>>> Swipe left to edit or delete messages. Swipe right to share messages. <<<'},
+        {title:'Test', text:'>>> Swipe left to edit or delete messages. Swipe right to share messages. <<<'},
         {title:'Sample', text:'Is is #TIME. Sorry, I am late, but will be there soon...'});
 
     getMessages(): Message[] {
