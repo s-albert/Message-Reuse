@@ -235,9 +235,9 @@ export class MessagesComponent implements OnInit {
       console.log("Email available? " + available);
       if (available) {
         AppVersion.getVersionName().then((version: string) => {
-          let p: PromptOptions = {
-            title: "Feedback",
-            // message: "Your message:",
+          const p: PromptOptions = {
+            title: "I appreciate your feedback",
+            message: "Your text will be send via email:",
             okButtonText: "OK",
             cancelButtonText: "Cancel",
             // neutralButtonText: "Neutral text",
@@ -245,7 +245,7 @@ export class MessagesComponent implements OnInit {
             // inputType: inputType.text
           };
 
-          Dialogs.prompt("I appreciate your feedback:").then(
+          Dialogs.prompt(p).then(
             (result: PromptResult) => {
               if (result.result) {
                 {
