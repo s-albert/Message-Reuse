@@ -1,4 +1,4 @@
 export class Message {
-    title: string;
-    text: string;
+    title: string = null;
+    text: string = null;
 }

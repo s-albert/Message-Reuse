@@ -4,9 +4,9 @@
     <ActionItem [visibility]="elementModel.valid && isDirty() ? 'visible' : 'collapse'" (tap)="save()" android.systemIcon="ic_menu_save" android.position="actionBar" ios.position="right"></ActionItem>
 </ActionBar>
 <GridLayout #formsControl class="gridLayoutLayout" rows="auto, auto, *, auto, auto, auto">
-    <TextField row="0" hint="title" [(ngModel)]="item.title"></TextField>
+    <TextField row="0" class="messageTitle" hint="message title" [(ngModel)]="item.title"></TextField>
     <Label row="1" class="validation" [visibility]="!elementModel.dirty || elementModel.valid ? 'collapse' : 'visible'" text="Message is required" ></Label>
-    <TextView required row="2" hint="message" [(ngModel)]="item.text" #elementModel="ngModel"></TextView>
+    <TextView required class="messageText" row="2" hint="message text" [(ngModel)]="item.text" #elementModel="ngModel"></TextView>
     <Label row="3" text="Special features:"></Label>
     <Label row="4" text="#TIME: insert local time"></Label>
     <Label row="5" text="#DATE: insert local date"></Label>
