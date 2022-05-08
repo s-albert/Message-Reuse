@@ -1,0 +1,27 @@
+// You can add your native dependencies here
+dependencies {
+//  implementation 'androidx.multidex:multidex:2.0.1'
+}
+
+android {
+  // compileSdkVersion 31
+  // buildToolsVersion "31.0.0"
+  // ndkVersion ""
+
+  defaultConfig {
+    applicationId = "at.salbert.MessageReuse"
+    minSdkVersion 17
+    // targetSdkVersion 31
+
+    // Version Information
+    versionCode 200000
+    versionName "2.0.0"
+
+    generatedDensities = []
+  }
+
+  aaptOptions {
+    additionalParameters "--no-version-vectors"
+  }
+}
+

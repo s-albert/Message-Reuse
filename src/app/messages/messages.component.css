@@ -1,0 +1,49 @@
+.listItemStackLayout {
+    padding-left: 8;
+}
+
+.listItemImageLayout {
+    margin-left: 16;
+}
+
+.labelTitle {
+    font-weight: bold;
+    font-size: large;
+}
+
+.labelText {
+    font-size: small;
+}
+
+.shareGridLayout {
+    background-color:darkblue;
+    padding: 16;
+}
+
+.deleteGridLayout {
+    background-color:red;
+    padding: 16;
+}
+
+.editGridLayout {
+    background-color: darkred;
+    padding: 16;
+}
+
+.swipetemplateLabel {
+    color: white;
+    font-weight: bold;
+}
+
+.listItemGridLayout {
+    background-color: white;
+    padding-top: 10;
+    padding-bottom: 10;
+    border-bottom-width: 5px;
+    border-color: darkslategrey;
+}
+
+.handleImage {
+    margin-left: 16;
+}
+
