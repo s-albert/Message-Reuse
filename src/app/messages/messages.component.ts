@@ -19,6 +19,7 @@ import { layout } from "@nativescript/core/utils/utils";
 import * as AppVersion from "@nativescript/appversion";
 import * as email from "@nativescript/email";
 import * as moment from "moment";
+import Theme from "@nativescript/theme";
 // Find the following line in package.json of moment:
 // "main": "./moment.js", and change it is follows "main": "moment.js",
 // Then moment().locale() can be set properly
@@ -36,6 +37,7 @@ export class MessagesComponent implements OnInit {
   [x: string]: any;
   @ViewChild("myListView") listViewComponent: RadListViewComponent;
   items: Message[] = [];
+  theme: string = 'ns-light';
 
   // This pattern makes use of Angular’s dependency injection implementation to inject an instance of the ItemService service into this class.
   // Angular knows about this service because it is included in your app’s main NgModule, defined in app.module.ts.
@@ -48,6 +50,7 @@ export class MessagesComponent implements OnInit {
 
   ngOnInit(): void {
     this.items = this.messagesService.getMessages();
+    this.theme = Theme.getMode();
   }
 
   get dataItems(): Message[] {
