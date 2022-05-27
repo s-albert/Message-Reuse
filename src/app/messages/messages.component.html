@@ -40,11 +40,11 @@ class names available for styling your app at https://docs.nativescript.org/ui/t
     (itemReordered)="onItemReordered($event)" swipeActions="{{!isReorder}}" reorderMode="Drag">
 
     <ng-template tkListItemTemplate let-item="item">
-        <GridLayout class="listItemGridLayout" columns="auto, auto, *">
+        <GridLayout [ngClass]="{'lightListItemGridLayout': theme === 'ns-light', 'darkListItemGridLayout' : step !== 'ns-light' }" columns="auto, auto, *">
             <ReorderHandle col="0" verticalAlignment="center" *ngIf="isReorder">
-                <Image aria-label="reorder" src="res://ic_stat_reorder" class="handleImage" stretch="none" ></Image>
+                <Image aria-label="reorder" src="res://ic_stat_reorder" [ngClass]="{'lightHandleImage': theme === 'ns-light', 'darkHandleImage' : step !== 'ns-light' }" stretch="none" ></Image>
             </ReorderHandle>
-            <Image aria-label="message" class="listItemImageLayout" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
+            <Image aria-label="message" [ngClass]="{'lightListItemImageLayout': theme === 'ns-light', 'darkListItemImageLayout' : step !== 'ns-light' }" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
             <StackLayout *ngIf="item" col="2" class="listItemStackLayout" orientation="vertical">
                 <Label *ngIf="item.title" class="labelTitle" [text]="item.title"></Label>
                 <Label class="labelText" [text]="item.text" textWrap="{{!item.title}}"></Label>

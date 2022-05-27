@@ -1,49 +1,68 @@
 .listItemStackLayout {
-    padding-left: 8;
+  padding-left: 8;
 }
 
-.listItemImageLayout {
-    margin-left: 16;
+.lightListItemImageLayout {
+  margin-left: 16;
+  background-color: black;
 }
+
+.darkListItemImageLayout {
+    margin-left: 16;
+    background-color: white;
+  }
 
 .labelTitle {
-    font-weight: bold;
-    font-size: large;
+  font-weight: bold;
+  font-size: large;
 }
 
 .labelText {
-    font-size: small;
+  font-size: small;
 }
 
 .shareGridLayout {
-    background-color:darkblue;
-    padding: 16;
+  background-color: darkblue;
+  padding: 16;
 }
 
 .deleteGridLayout {
-    background-color:red;
-    padding: 16;
+  background-color: red;
+  padding: 16;
 }
 
 .editGridLayout {
-    background-color: darkred;
-    padding: 16;
+  background-color: darkred;
+  padding: 16;
 }
 
 .swipetemplateLabel {
-    color: white;
-    font-weight: bold;
+  color: white;
+  font-weight: bold;
 }
 
-.listItemGridLayout {
-    background-color: white;
+.lightListItemGridLayout {
+  background-color: white;
+  padding-top: 10;
+  padding-bottom: 10;
+  border-bottom-width: 5px;
+  border-color: darkslategrey;
+}
+
+.darkListItemGridLayout {
+    background-color: black;
     padding-top: 10;
     padding-bottom: 10;
     border-bottom-width: 5px;
-    border-color: darkslategrey;
+    border-color: lightslategrey;
+  }
+
+.lightHandleImage {
+  margin-left: 16;
+  background-color: black;
 }
 
-.handleImage {
+.darkHandleImage {
     margin-left: 16;
-}
-
+    background-color: white;
+  }
