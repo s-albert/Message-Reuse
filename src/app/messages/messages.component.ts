@@ -15,7 +15,7 @@ import {
   PromptOptions,
 } from "@nativescript/core";
 import * as SocialShare from "@nativescript/social-share";
-import { layout } from "@nativescript/core/utils/utils";
+import { layout } from "@nativescript/core/utils";
 import * as AppVersion from "@nativescript/appversion";
 import * as email from "@nativescript/email";
 import * as moment from "moment";
