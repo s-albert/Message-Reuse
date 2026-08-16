@@ -14,8 +14,8 @@ android {
     // targetSdkVersion 31
 
     // Version Information
-    versionCode 200003
-    versionName "2.0.3"
+    versionCode 200101
+    versionName "2.1.1"
 
     generatedDensities = []
   }

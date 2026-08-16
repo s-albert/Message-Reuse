@@ -3,6 +3,7 @@ import { Message } from "../services/message";
 import { MessagesService } from "../services/messages.service";
 import {
   ListViewEventData,
+  ListViewGridLayout,
   SwipeActionsEventData,
 } from "nativescript-ui-listview";
 import { RadListViewComponent } from "nativescript-ui-listview/angular";
@@ -26,6 +27,7 @@ import Theme from "@nativescript/theme";
 
 import * as platformModule from "@nativescript/core/platform";
 import { Router } from "@angular/router";
+import { SetupItemViewArgs } from "@nativescript/angular";
 
 @Component({
   selector: "messages-listview",
@@ -36,6 +38,8 @@ import { Router } from "@angular/router";
 export class MessagesComponent implements OnInit {
   [x: string]: any;
   @ViewChild("myListView") listViewComponent: RadListViewComponent;
+  @ViewChild("leftItemStack") leftItemStack: ListViewGridLayout;
+  @ViewChild("rightItemStack") rightItemStack: ListViewGridLayout;
   items: Message[] = [];
   theme: string = 'ns-light';
 
@@ -48,15 +52,31 @@ export class MessagesComponent implements OnInit {
     // throw new Error("Hurra");
   }
 
+  /**
+   * Initialize the component with items and theme.
+   *
+   * @return {void}
+   */
   ngOnInit(): void {
     this.items = this.messagesService.getMessages();
     this.theme = Theme.getMode();
   }
 
+  /**
+   * A getter for retrieving data items.
+   *
+   * @return {Message[]} the array of Message objects
+   */
   get dataItems(): Message[] {
     return this.items;
   }
 
+  /**
+   * Handles the event when an item is reordered.
+   *
+   * @param {ListViewEventData} args - the event data for the item reorder
+   * @return {void}
+   */
   public onItemReordered(args: ListViewEventData) {
     console.log(
       "Item reordered. Old index: " +
@@ -71,7 +91,12 @@ export class MessagesComponent implements OnInit {
     );
   }
 
-  // >> angular-listview-swipe-action-multiple
+  /**
+   * Handles the swiping of a cell in the list view.
+   *
+   * @param {ListViewEventData} args - event data for the list view
+   * @return {void}
+   */
   public onCellSwiping(args: ListViewEventData) {
     const swipeView = args["swipeView"];
     const mainView = args["mainView"];
@@ -114,6 +139,14 @@ export class MessagesComponent implements OnInit {
     }
   }
 
+  /**
+   * Hides the other swipe template view based on the current swipe view.
+   *
+   * @param {string} currentSwipeView - the current swipe view
+   * @param {View} leftItem - the left item view
+   * @param {View} rightItem - the right item view
+   * @param {View} mainView - the main view
+   */
   private hideOtherSwipeTemplateView(
     currentSwipeView: string,
     leftItem: View,
