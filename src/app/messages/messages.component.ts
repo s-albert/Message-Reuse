@@ -19,11 +19,8 @@ import * as SocialShare from "@nativescript/social-share";
 import { layout } from "@nativescript/core/utils";
 import * as AppVersion from "@nativescript/appversion";
 import * as email from "@nativescript/email";
-import * as moment from "moment";
+import moment from "moment";
 import Theme from "@nativescript/theme";
-// Find the following line in package.json of moment:
-// "main": "./moment.js", and change it is follows "main": "moment.js",
-// Then moment().locale() can be set properly
 
 import * as platformModule from "@nativescript/core/platform";
 import { Router } from "@angular/router";
@@ -31,7 +28,7 @@ import { SetupItemViewArgs } from "@nativescript/angular";
 
 @Component({
   selector: "messages-listview",
-  moduleId: module.id,
+  standalone: false,
   templateUrl: "./messages.component.html",
   styleUrls: ["./messages.component.css"],
 })
@@ -77,7 +74,7 @@ export class MessagesComponent implements OnInit {
    * @param {ListViewEventData} args - the event data for the item reorder
    * @return {void}
    */
-  public onItemReordered(args: ListViewEventData) {
+  public onItemReordered(args: any) {
     console.log(
       "Item reordered. Old index: " +
         args.index +
@@ -97,7 +94,7 @@ export class MessagesComponent implements OnInit {
    * @param {ListViewEventData} args - event data for the list view
    * @return {void}
    */
-  public onCellSwiping(args: ListViewEventData) {
+  public onCellSwiping(args: any) {
     const swipeView = (args as any)["swipeView"];
     const mainView = (args as any)["mainView"];
     const leftItem = swipeView.getViewById("left-stack") as View;
@@ -178,7 +175,7 @@ export class MessagesComponent implements OnInit {
   // << angular-listview-swipe-action-multiple
 
   // >> angular-listview-swipe-action-multiple-limits
-  public onSwipeCellStarted(args: ListViewEventData) {
+  public onSwipeCellStarted(args: any) {
     var swipeLimits = args.data.swipeLimits;
     const width = (args as any)["mainView"].getMeasuredWidth();
     swipeLimits.threshold = width * 0.3; // 20% of whole width
@@ -187,7 +184,7 @@ export class MessagesComponent implements OnInit {
   }
   // << angular-listview-swipe-action-multiple-limits
 
-  public onSwipeCellFinished(args: ListViewEventData) {
+  public onSwipeCellFinished(args: any) {
     if (args.data.x > 200) {
       console.log("Perform left action");
     } else if (args.data.x < -200) {
@@ -196,7 +193,7 @@ export class MessagesComponent implements OnInit {
     this.animationApplied = false;
   }
 
-  public onLeftSwipeClick(args: ListViewEventData) {
+  public onLeftSwipeClick(args: any) {
     let index = this.listViewComponent.listView.items.indexOf(
       args.object.bindingContext
     );
@@ -223,7 +220,7 @@ export class MessagesComponent implements OnInit {
     this.listViewComponent.listView.notifySwipeToExecuteFinished();
   }
 
-  public onRightSwipeClick(args: SwipeActionsEventData) {
+  public onRightSwipeClick(args: any) {
     let index = this.listViewComponent.listView.items.indexOf(
       args.object.bindingContext
     );

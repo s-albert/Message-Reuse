@@ -18,8 +18,12 @@ android {
     generatedDensities = []
   }
 
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
   aaptOptions {
     additionalParameters "--no-version-vectors"
   }
 }
-

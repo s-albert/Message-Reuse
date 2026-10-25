@@ -7,7 +7,7 @@ import { Dialogs } from "@nativescript/core";
 
 @Component({
   selector: "ns-details",
-  moduleId: module.id,
+  standalone: false,
   templateUrl: "./message-detail.component.html",
   styleUrls: ["./message-detail.component.css"],
 })
