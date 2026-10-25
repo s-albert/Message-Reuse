@@ -4,18 +4,16 @@ dependencies {
 }
 
 android {
-  // compileSdkVersion 31
-  // buildToolsVersion "31.0.0"
-  // ndkVersion ""
+  compileSdk 34
 
   defaultConfig {
-    applicationId = "at.salbert.MessageReuse"
-    minSdkVersion 17
-    // targetSdkVersion 31
+    // applicationId is managed by nativescript.config.ts
+    minSdkVersion 21
+    targetSdk 34
 
     // Version Information
-    versionCode 200101
-    versionName "2.1.1"
+    versionCode 200102
+    versionName "2.2.0"
 
     generatedDensities = []
   }

@@ -7,7 +7,7 @@ import {
 
 @Injectable()
 export class MessagesService {
-  private messages: Message[];
+  private messages: Message[] = [];
   private sampleMessages: Message[] = new Array<Message>(
     {
       title: "Test",

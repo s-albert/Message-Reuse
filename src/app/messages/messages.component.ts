@@ -37,9 +37,9 @@ import { SetupItemViewArgs } from "@nativescript/angular";
 })
 export class MessagesComponent implements OnInit {
   [x: string]: any;
-  @ViewChild("myListView") listViewComponent: RadListViewComponent;
-  @ViewChild("leftItemStack") leftItemStack: ListViewGridLayout;
-  @ViewChild("rightItemStack") rightItemStack: ListViewGridLayout;
+  @ViewChild("myListView") listViewComponent!: RadListViewComponent;
+  @ViewChild("leftItemStack") leftItemStack!: ListViewGridLayout;
+  @ViewChild("rightItemStack") rightItemStack!: ListViewGridLayout;
   items: Message[] = [];
   theme: string = 'ns-light';
 
@@ -98,10 +98,10 @@ export class MessagesComponent implements OnInit {
    * @return {void}
    */
   public onCellSwiping(args: ListViewEventData) {
-    const swipeView = args["swipeView"];
-    const mainView = args["mainView"];
-    const leftItem = swipeView.getViewById<View>("left-stack");
-    const rightItem = swipeView.getViewById<View>("right-stack");
+    const swipeView = (args as any)["swipeView"];
+    const mainView = (args as any)["mainView"];
+    const leftItem = swipeView.getViewById("left-stack") as View;
+    const rightItem = swipeView.getViewById("right-stack") as View;
 
     if (args.data.x > 0) {
       var leftDimensions = View.measureChild(
@@ -180,7 +180,7 @@ export class MessagesComponent implements OnInit {
   // >> angular-listview-swipe-action-multiple-limits
   public onSwipeCellStarted(args: ListViewEventData) {
     var swipeLimits = args.data.swipeLimits;
-    const width = args["mainView"].getMeasuredWidth();
+    const width = (args as any)["mainView"].getMeasuredWidth();
     swipeLimits.threshold = width * 0.3; // 20% of whole width
     swipeLimits.left = width * 0.6;
     swipeLimits.right = width * 0.3;
@@ -265,7 +265,7 @@ export class MessagesComponent implements OnInit {
     this.router.navigate(["/item", "new"]);
   }
 
-  public onFeedback(args) {
+  public onFeedback(args?: any) {
     console.log("Feedback item tapped.");
     email.available().then((available: boolean) => {
       console.log("Email available? " + available);
