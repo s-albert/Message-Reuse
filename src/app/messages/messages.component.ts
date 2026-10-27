@@ -56,7 +56,12 @@ export class MessagesComponent implements OnInit {
    */
   ngOnInit(): void {
     this.items = this.messagesService.getMessages();
-    this.theme = Theme.getMode();
+    this.theme = Theme.getMode() || 'light';
+  }
+
+  get isLightTheme(): boolean {
+    const mode = this.theme || Theme.getMode() || 'light';
+    return !mode.includes('dark');
   }
 
   /**
@@ -214,6 +219,10 @@ export class MessagesComponent implements OnInit {
       Dialogs.confirm(options).then((result: boolean) => {
         if (result) {
           this.messagesService.deleteMessage(index);
+          this.items = [...this.messagesService.getMessages()];
+          if (this.listViewComponent && this.listViewComponent.listView) {
+            this.listViewComponent.listView.refresh();
+          }
         }
       });
     } else this.router.navigate(["/item", index]);
