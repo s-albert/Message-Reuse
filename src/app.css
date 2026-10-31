@@ -26,7 +26,8 @@ Button.-primary {
   font-size: 18;
 }
 
-ActionBar ActionItem, ActionBar NavigationButton {
-  color: white;
+ActionBar.action-bar {
+  background-color: #245B45;
+  color: #FFFFFF;
 }
 
