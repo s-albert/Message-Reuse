@@ -1,0 +1,4 @@
+<resources>
+    <item name="message_title" type="id"/>
+    <item name="message_text" type="id"/>
+</resources>

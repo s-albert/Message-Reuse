@@ -1,0 +1,319 @@
+package at.salbert.messagereuse
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.*
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+
+class MainActivity : Activity() {
+    private lateinit var repository: MessageRepository
+    private var messages = mutableListOf<Message>()
+    private lateinit var root: LinearLayout
+    private lateinit var adapter: MessagesAdapter
+    private var editing = false
+    private var editIndex = -1
+    private var original = Message()
+    private lateinit var titleInput: EditText
+    private lateinit var textInput: EditText
+    private var reordering = false
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) { handleBack() }
+        }
+        repository = MessageRepository(this)
+        try {
+            messages = repository.load().toMutableList()
+        } catch (e: Exception) {
+            // Do not replace malformed legacy data with samples or an empty list.
+            AlertDialog.Builder(this).setTitle("Unable to read saved messages")
+                .setMessage("Your stored data has been left untouched. " + e.localizedMessage)
+                .setPositiveButton("Close") { _, _ -> finish() }.setCancelable(false).show()
+            return
+        }
+        reordering = state?.getBoolean("reordering") ?: false
+        if (state?.getBoolean("editing") == true) {
+            editIndex = state.getInt("editIndex", -1)
+            original = Message(state.getString("originalTitle", ""), state.getString("originalText", ""))
+            showEditor(editIndex, Message(state.getString("draftTitle", ""), state.getString("draftText", "")), original)
+        } else showMessages()
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun column() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(16), dp(8), dp(16), dp(8))
+    }
+
+    private fun screen(title: String): LinearLayout {
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val padding = insets.getInsets(android.view.WindowInsets.Type.systemBars() or
+                    android.view.WindowInsets.Type.ime() or android.view.WindowInsets.Type.displayCutout())
+                view.setPadding(padding.left, padding.top, padding.right, padding.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            insets
+        }
+        val toolbar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), 0, dp(8), 0)
+            setBackgroundColor(Color.rgb(36, 91, 69))
+        }
+        toolbar.addView(TextView(this).apply {
+            text = title
+            textSize = 20f
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(0, dp(64), 1f).apply { gravity = Gravity.CENTER_VERTICAL })
+        root.addView(toolbar)
+        setContentView(root)
+        root.requestApplyInsets()
+        return toolbar
+    }
+
+    private fun action(parent: LinearLayout, label: String, run: () -> Unit) {
+        parent.addView(Button(this).apply {
+            text = label
+            contentDescription = label
+            setOnClickListener { run() }
+        })
+    }
+
+    private fun showMessages() {
+        editing = false
+        val toolbar = screen("Message reuse")
+        action(toolbar, "Add") { showEditor(-1) }
+        val more = Button(this).apply { text = "More"; contentDescription = "More options" }
+        toolbar.addView(more)
+        more.setOnClickListener {
+            PopupMenu(this, more).apply {
+                menu.add(if (reordering) "Done reordering" else "Reorder").setOnMenuItemClickListener {
+                    reordering = !reordering; showMessages(); true
+                }
+                menu.add("Feedback").setOnMenuItemClickListener { feedback(); true }
+                menu.add("Info").setOnMenuItemClickListener {
+                    AlertDialog.Builder(this@MainActivity).setTitle("Info")
+                        .setMessage("Message reuse " + BuildConfig.VERSION_NAME + " by S.Albert")
+                        .setPositiveButton("OK", null).show()
+                    true
+                }
+            }.show()
+        }
+        root.addView(TextView(this).apply {
+            text = when {
+                messages.isEmpty() -> "No messages yet. Tap Add to create one."
+                reordering -> "Touch and hold a message to drag it into place."
+                else -> "Swipe right to share, left for edit/delete. Tap for all actions."
+            }
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+        })
+        val list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@MainActivity) }
+        adapter = MessagesAdapter()
+        list.adapter = adapter
+        root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+            if (reordering) ItemTouchHelper.UP or ItemTouchHelper.DOWN else 0,
+            if (reordering) 0 else ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
+        ) {
+            override fun onMove(rv: RecyclerView, from: RecyclerView.ViewHolder, to: RecyclerView.ViewHolder): Boolean {
+                val source = from.adapterPosition
+                val target = to.adapterPosition
+                if (source < 0 || target < 0) return false
+                val next = messages.toMutableList()
+                next.add(target, next.removeAt(source))
+                if (!persist(next)) return false
+                adapter.notifyItemMoved(source, target)
+                return true
+            }
+            override fun onSwiped(holder: RecyclerView.ViewHolder, direction: Int) {
+                val index = holder.adapterPosition
+                if (index < 0) return
+                adapter.notifyItemChanged(index)
+                if (direction == ItemTouchHelper.RIGHT) share(messages[index]) else messageActions(index)
+            }
+        }).attachToRecyclerView(list)
+    }
+
+    private inner class MessagesAdapter : RecyclerView.Adapter<MessagesAdapter.Holder>() {
+        inner class Holder(val box: LinearLayout, val heading: TextView, val body: TextView) :
+            RecyclerView.ViewHolder(box)
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val box = column()
+            box.layoutParams = RecyclerView.LayoutParams(-1, -2)
+            box.minimumHeight = dp(80)
+            val heading = TextView(this@MainActivity).apply { textSize = 18f; setTypeface(null, android.graphics.Typeface.BOLD) }
+            val body = TextView(this@MainActivity).apply { textSize = 16f }
+            box.addView(heading)
+            box.addView(body)
+            return Holder(box, heading, body)
+        }
+        override fun getItemCount() = messages.size
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val message = messages[position]
+            holder.heading.text = message.title
+            holder.heading.visibility = if (message.title.isEmpty()) View.GONE else View.VISIBLE
+            holder.body.text = message.text
+            holder.body.maxLines = if (message.title.isEmpty()) Int.MAX_VALUE else 3
+            holder.box.setOnClickListener {
+                val index = holder.adapterPosition
+                if (index >= 0 && !reordering) messageActions(index)
+            }
+        }
+    }
+
+    private fun messageActions(index: Int) {
+        AlertDialog.Builder(this).setTitle(messages[index].title.ifEmpty { "Message" })
+            .setItems(arrayOf("Share", "Edit", "Delete")) { _, action ->
+                when (action) {
+                    0 -> share(messages[index])
+                    1 -> showEditor(index)
+                    2 -> AlertDialog.Builder(this).setTitle("Delete message?")
+                        .setMessage("Delete " + messages[index].title.ifEmpty { "this message" } + "?")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Delete") { _, _ ->
+                            val next = messages.toMutableList().apply { removeAt(index) }
+                            if (persist(next)) showMessages()
+                        }.show()
+                }
+            }.show()
+    }
+
+    private fun showEditor(index: Int, draft: Message? = null, backup: Message? = null) {
+        editing = true
+        editIndex = index
+        original = backup ?: if (index >= 0) messages[index] else Message()
+        val value = draft ?: original
+        val toolbar = screen(if (index < 0) "New message" else "Edit message")
+        action(toolbar, "Back") { leaveEditor() }
+        val form = column()
+        titleInput = EditText(this).apply {
+            id = R.id.message_title
+            hint = "Title (optional)"
+            contentDescription = "Message title"
+            setSingleLine(true)
+            setText(value.title)
+        }
+        textInput = EditText(this).apply {
+            id = R.id.message_text
+            hint = "Message text"
+            contentDescription = "Message text"
+            gravity = Gravity.TOP
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setText(value.text)
+        }
+        form.addView(titleInput)
+        form.addView(textInput, LinearLayout.LayoutParams(-1, 0, 1f))
+        form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date" })
+        val buttons = LinearLayout(this)
+        action(buttons, "Undo") { titleInput.setText(original.title); textInput.setText(original.text) }
+        action(buttons, "Save") { saveEditor() }
+        form.addView(buttons)
+        root.addView(form, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun draft() = Message(titleInput.text.toString(), textInput.text.toString())
+    private fun saveEditor() {
+        val value = draft()
+        if (value.text.isBlank()) { textInput.error = "Message is required"; return }
+        val next = messages.toMutableList()
+        if (editIndex < 0) next.add(value) else next[editIndex] = value
+        if (persist(next)) {
+            if (editIndex < 0) editIndex = next.lastIndex
+            original = value
+            Toast.makeText(this, "Message saved", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun persist(next: List<Message>): Boolean = try {
+        repository.save(next)
+        messages = next.toMutableList()
+        true
+    } catch (e: Exception) {
+        AlertDialog.Builder(this).setTitle("Unable to save")
+            .setMessage(e.localizedMessage).setPositiveButton("OK", null).show()
+        false
+    }
+
+    private fun leaveEditor() {
+        if (draft() == original) showMessages()
+        else AlertDialog.Builder(this).setTitle("Discard changes?")
+            .setMessage("Your unsaved changes will be lost.")
+            .setNegativeButton("Keep editing", null)
+            .setPositiveButton("Discard") { _, _ -> showMessages() }.show()
+    }
+
+    // API 33+ uses the OnBackInvokedCallback registered in onCreate.
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Deprecated("Platform back compatibility for API 21-32")
+    override fun onBackPressed() {
+        handleBack()
+    }
+
+    private fun handleBack() {
+        if (editing) leaveEditor()
+        else if (reordering) { reordering = false; showMessages() }
+        else finish()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("editing", editing)
+        outState.putBoolean("reordering", reordering)
+        if (editing) {
+            outState.putInt("editIndex", editIndex)
+            outState.putString("originalTitle", original.title)
+            outState.putString("originalText", original.text)
+            outState.putString("draftTitle", titleInput.text.toString())
+            outState.putString("draftText", textInput.text.toString())
+        }
+    }
+
+    private fun share(message: Message) {
+        launch(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, MessageFormatter.expand(message.text))
+            putExtra(Intent.EXTRA_SUBJECT, message.title)
+        }, "Share " + message.title))
+    }
+
+    private fun feedback() {
+        val input = EditText(this).apply { hint = "Your feedback"; minLines = 3; gravity = Gravity.TOP }
+        AlertDialog.Builder(this).setTitle("I appreciate your feedback")
+            .setMessage("Your text will be opened in your email app.").setView(input)
+            .setNegativeButton("Cancel", null).setPositiveButton("Continue") { _, _ ->
+                launch(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:app.feedback@live.at" +
+                    "?subject=" + Uri.encode("Message reuse " + BuildConfig.VERSION_NAME) +
+                    "&body=" + Uri.encode(input.text.toString()))))
+            }.show()
+    }
+
+    private fun launch(intent: Intent) {
+        try { startActivity(intent) } catch (_: ActivityNotFoundException) {
+            AlertDialog.Builder(this).setMessage("No compatible app is installed.")
+                .setPositiveButton("OK", null).show()
+        }
+    }
+}
+
+
+
