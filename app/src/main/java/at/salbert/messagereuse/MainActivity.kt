@@ -258,7 +258,20 @@ class MainActivity : Activity() {
             setText(value.text)
         }
         form.addView(titleInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        form.addView(textInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val textRow = LinearLayout(this).apply { gravity = Gravity.TOP }
+        val textErrorIcon = ImageView(this).apply {
+            setImageResource(android.R.drawable.ic_dialog_alert)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.rgb(179, 38, 30))
+            contentDescription = "Message is required"
+            visibility = View.GONE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        textRow.addView(textInput, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        textRow.addView(textErrorIcon, LinearLayout.LayoutParams(dp(24), dp(24)).apply {
+            topMargin = textInput.paddingTop
+            marginStart = dp(8)
+        })
+        form.addView(textRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date" })
         val undoButton = iconButton("Undo", R.drawable.ic_undo, true).apply {
             setOnClickListener {
@@ -268,6 +281,8 @@ class MainActivity : Activity() {
         }
         toolbar.addView(undoButton, toolbar.childCount - 1)
         fun updateActions() {
+            if (textInput.text.isNotBlank()) textInput.error = null
+            textErrorIcon.visibility = if (textInput.error != null) View.VISIBLE else View.GONE
             val changed = draft() != original
             for (button in listOf(undoButton, saveButton)) {
                 button.isEnabled = changed
@@ -294,7 +309,11 @@ class MainActivity : Activity() {
     private fun draft() = Message(titleInput.text.toString(), textInput.text.toString())
     private fun saveEditor() {
         val value = draft()
-        if (value.text.isBlank()) { textInput.error = "Message is required"; return }
+        if (value.text.isBlank()) {
+            textInput.requestFocus()
+            textInput.setError("Message is required", null)
+            return
+        }
         val next = messages.toMutableList()
         if (editIndex < 0) next.add(value) else next[editIndex] = value
         if (persist(next)) {
