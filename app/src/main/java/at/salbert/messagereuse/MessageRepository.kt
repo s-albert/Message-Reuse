@@ -9,8 +9,8 @@ class MessageRepository(context: Context) {
     fun load(): List<Message> {
         val stored = preferences.getString("messages", null)
         return if (stored != null) MessageCodec.decode(stored) else listOf(
-            Message("Welcome", "Swipe left to edit or delete. Swipe right to share. Use Reorder to drag messages."),
-            Message("Sample", "It is #TIME. Sorry, I am late, but will be there soon...")
+            Message("Welcome", "Swipe left to edit, right to share. Tap for all actions. Use Reorder to drag messages."),
+            Message("Sample", "It is #TIME. Sorry, I am late, but will be there in 15 mins...")
         )
     }
 

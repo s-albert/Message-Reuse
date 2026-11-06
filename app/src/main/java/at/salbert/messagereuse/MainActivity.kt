@@ -145,13 +145,13 @@ class MainActivity : Activity() {
 
     private fun showMessages() {
         editing = false
-        val toolbar = screen("Message reuse")
+        val toolbar = screen("Message re-use")
         action(toolbar, "Add") { showEditor(-1) }
         val more = iconButton("More options", R.drawable.ic_more, true)
         toolbar.addView(more)
         more.setOnClickListener {
             PopupMenu(this, more).apply {
-                menu.add(if (reordering) "Done reordering" else "Reorder").setOnMenuItemClickListener {
+                menu.add(if (reordering) "Reordering done" else "Reorder messages").setOnMenuItemClickListener {
                     reordering = !reordering; showMessages(); true
                 }
                 menu.add("Feedback").setOnMenuItemClickListener { feedback(); true }
@@ -163,18 +163,29 @@ class MainActivity : Activity() {
                 }
             }.show()
         }
-        root.addView(TextView(this).apply {
+        val instructions = TextView(this).apply {
             text = when {
                 messages.isEmpty() -> "No messages yet. Tap + to create one."
-                reordering -> "Touch and hold a message to drag it into place."
-                else -> "Swipe right to share, left for edit/delete. Tap for all actions."
+                reordering -> "Touch and hold a message to drag it. Use the 3 dots menu to quit reorder mode."
+                else -> "Swipe left to 'edit', swipe right to 'share' messages. Tap for all actions incl. 'delete'."
             }
             setPadding(dp(16), dp(12), dp(16), dp(12))
-        })
+        }
         val list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@MainActivity) }
         adapter = MessagesAdapter()
         list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(View(this).apply {
+            val colors = obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
+            try {
+                setBackgroundColor(colors.getColor(0, Color.GRAY))
+            } finally {
+                colors.recycle()
+            }
+            alpha = 0.25f
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(-1, dp(1)))
+        root.addView(instructions)
         ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             if (reordering) ItemTouchHelper.UP or ItemTouchHelper.DOWN else 0,
             if (reordering) 0 else ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
@@ -193,7 +204,7 @@ class MainActivity : Activity() {
                 val index = holder.adapterPosition
                 if (index < 0) return
                 adapter.notifyItemChanged(index)
-                if (direction == ItemTouchHelper.RIGHT) share(messages[index]) else messageActions(index)
+                if (direction == ItemTouchHelper.RIGHT) share(messages[index]) else showEditor(index)
             }
         }).attachToRecyclerView(list)
         setContentView(root)
@@ -201,21 +212,38 @@ class MainActivity : Activity() {
     }
 
     private inner class MessagesAdapter : RecyclerView.Adapter<MessagesAdapter.Holder>() {
-        inner class Holder(val box: LinearLayout, val heading: TextView, val body: TextView) :
+        inner class Holder(val box: LinearLayout, val heading: TextView, val body: TextView, val handle: ImageView) :
             RecyclerView.ViewHolder(box)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val box = column()
             box.layoutParams = RecyclerView.LayoutParams(-1, -2)
             box.minimumHeight = dp(80)
+            box.orientation = LinearLayout.HORIZONTAL
+            box.gravity = Gravity.CENTER_VERTICAL
+            val handle = ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_reorder)
+                val colors = obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
+                try {
+                    imageTintList = colors.getColorStateList(0)
+                } finally {
+                    colors.recycle()
+                }
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                setPadding(0, dp(12), dp(16), dp(12))
+            }
+            box.addView(handle, LinearLayout.LayoutParams(dp(40), dp(48)))
+            val content = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+            box.addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             val heading = TextView(this@MainActivity).apply { textSize = 18f; setTypeface(null, android.graphics.Typeface.BOLD) }
             val body = TextView(this@MainActivity).apply { textSize = 16f }
-            box.addView(heading)
-            box.addView(body)
-            return Holder(box, heading, body)
+            content.addView(heading)
+            content.addView(body)
+            return Holder(box, heading, body, handle)
         }
         override fun getItemCount() = messages.size
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val message = messages[position]
+            holder.handle.setImageResource(if (reordering) R.drawable.ic_reorder else R.drawable.ic_arrow_right)
             holder.heading.text = message.title
             holder.heading.visibility = if (message.title.isEmpty()) View.GONE else View.VISIBLE
             holder.body.text = message.text
