@@ -26,3 +26,12 @@ typings/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# Kotlin / Android
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.jks
+*.keystore
+.migration_backup/

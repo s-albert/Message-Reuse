@@ -1,0 +1,70 @@
+<!--
+The template defines the view of the component - what is actually rendered.
+In NativeScript applications the template is defined with XML using NativeScript UI elements.
+It is different from HTML. So instead of <input>, <span>, <div> etc. - we have <TextField>, <Label> and layouts.
+The important thing is that although the elements are different - all of the Angular’s template syntax works exactly the same.
+So you can still use template expressions, bindings, templates as well as all the built-in directives.
+-->
+
+<!--
+The ActionBar is the NativeScript common abstraction over the Android ActionBar and iOS NavigationBar.
+http://docs.nativescript.org/ui/action-bar
+-->
+<ActionBar title="Message reuse" class="action-bar" >
+    <ActionItem (tap)="onAdd()" ios.systemIcon="4" ios.position="right" android.systemIcon = "ic_menu_add" android.position="actionBar">
+    </ActionItem>
+    <ActionItem (tap)="onReorder()" ios.position="right" text="Reorder" android.position="popup">
+    </ActionItem>
+    <ActionItem (tap)="onFeedback($event)" ios.position="right" text="Feedback..." android.position="popup">
+    </ActionItem>
+    <ActionItem (tap)="onInfo()" ios.position="right" text="Info" android.position="popup">
+    </ActionItem>
+</ActionBar>
+
+<!--
+The StackLayout stacks UI components on the screen — either vertically or horizontally.
+In this case, the StackLayout does vertical stacking; you can change the stacking to
+horizontal by applying a orientation="horizontal" attribute to the <StackLayout> element.
+You can learn more about NativeScript layouts at https://docs.nativescript.org/ui/layout-containers.
+
+These components make use of several CSS class names that are part of the NativeScript
+core theme, such as p-20, btn, h2, and list-group. You can view a full list of the
+class names available for styling your app at https://docs.nativescript.org/ui/theme.
+-->
+
+<!-- <RadListView [items]="items"> -->
+<RadListView #myListView [items]="dataItems" row="1" selectionBehavior="None"
+    (itemSwipeProgressEnded)="onSwipeCellFinished($event)"
+    (itemSwipeProgressStarted)="onSwipeCellStarted($event)"
+    (itemSwipeProgressChanged)="onCellSwiping($event)" itemReorder="{{isReorder}}"
+    (itemReordered)="onItemReordered($event)" swipeActions="{{!isReorder}}" reorderMode="Drag">
+
+    <ng-template tkListItemTemplate let-item="item">
+        <GridLayout [class.lightListItemGridLayout]="isLightTheme" [class.darkListItemGridLayout]="!isLightTheme" [style.backgroundColor]="isLightTheme ? 'white' : 'black'" columns="auto, auto, *">
+            <ReorderHandle col="0" verticalAlignment="center" *ngIf="isReorder">
+                <Image aria-label="reorder" src="res://ic_stat_reorder" [class.lightHandleImage]="isLightTheme" [class.darkHandleImage]="!isLightTheme" stretch="none" ></Image>
+            </ReorderHandle>
+            <Image aria-label="message" [class.lightListItemImageLayout]="isLightTheme" [class.darkListItemImageLayout]="!isLightTheme" col="1" src="res://ic_message" stretch="none" verticalAlignment="center" ></Image>
+            <StackLayout *ngIf="item" col="2" class="listItemStackLayout" orientation="vertical">
+                <Label *ngIf="item.title" class="labelTitle" [text]="item.title"></Label>
+                <Label class="labelText" [text]="item.text" textWrap="{{!item.title}}"></Label>
+            </StackLayout>
+        </GridLayout>
+    </ng-template>
+    <GridLayout *tkListItemSwipeTemplate columns="auto, *, auto" class="gridLayoutLayout" >
+        <GridLayout columns="*, *" col="0" id="left-stack">
+            <GridLayout col="0" class="editGridLayout" (tap)="onLeftSwipeClick($event)" id="btnEdit">
+                <Label text="edit" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
+            </GridLayout>
+            <GridLayout col="1" class="deleteGridLayout" (tap)="onLeftSwipeClick($event)" id="btnDelete">
+                <Label text="delete" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
+            </GridLayout>
+        </GridLayout>
+        <GridLayout columns="*" col="2" id="right-stack">
+            <GridLayout col="0" class="shareGridLayout" (tap)="onRightSwipeClick($event)" id="btnShare">
+                <Label text="share" class="swipetemplateLabel" verticalAlignment="center" horizontalAlignment="center"></Label>
+            </GridLayout>
+        </GridLayout>
+    </GridLayout>
+</RadListView>
+

@@ -1,0 +1,55 @@
+{
+  "name": "messagereuse",
+  "version": "3.0.0",
+  "description": "Message reuse application",
+  "license": "SEE LICENSE IN licence.txt",
+  "readme": "NativeScript Application",
+  "allowScripts": {
+    "@nativescript/core": true,
+    "@parcel/watcher": true,
+    "core-js-pure": true,
+    "esbuild": true,
+    "lmdb": true,
+    "msgpackr-extract": true
+  },
+  "repository": "<fill-your-repository-here>",
+  "scripts": {
+    "start": "ns run android",
+    "build": "ns build android",
+    "release": "ns build android --release --key-store-path message-reuse.keystore --key-store-password keystore4as --key-store-alias alias_name --key-store-alias-password keystore4as"
+  },
+  "dependencies": {
+    "@angular/animations": "~22.2.3",
+    "@angular/common": "~22.2.3",
+    "@angular/compiler": "~22.2.3",
+    "@angular/core": "~22.2.3",
+    "@angular/forms": "~22.2.3",
+    "@angular/platform-browser": "~22.2.3",
+    "@angular/platform-browser-dynamic": "~22.2.3",
+    "@angular/router": "~22.2.3",
+    "@nativescript/angular": "~22.0.0",
+    "@nativescript/appversion": "^2.0.0",
+    "@nativescript/core": "~9.1.0",
+    "@nativescript/email": "^2.1.0",
+    "@nativescript/social-share": "^2.3.0",
+    "@nativescript/theme": "~3.0.2",
+    "allow-publish": "^1.0.4",
+    "moment": "^2.30.1",
+    "nativescript-ui-listview": "^15.2.3",
+    "reflect-metadata": "~0.2.2",
+    "rxjs": "~7.8.1",
+    "uuid": "^14.0.3",
+    "zone.js": "~0.16.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "~22.2.3",
+    "@angular/compiler-cli": "~22.2.3",
+    "@nativescript/android": "~9.1.0",
+    "@nativescript/types": "~9.1.0",
+    "@nativescript/webpack": "~5.0.39",
+    "@ngtools/webpack": "~22.2.3",
+    "typescript": "~6.0.0"
+  },
+  "author": "S.Albert",
+  "main": "./src/main.ts"
+}
