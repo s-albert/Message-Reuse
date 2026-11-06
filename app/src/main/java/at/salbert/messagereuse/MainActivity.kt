@@ -60,11 +60,16 @@ class MainActivity : Activity() {
     }
 
     private fun screen(title: String): LinearLayout {
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+        }
         root.setOnApplyWindowInsetsListener { view, insets ->
             if (android.os.Build.VERSION.SDK_INT >= 30) {
-                val padding = insets.getInsets(android.view.WindowInsets.Type.systemBars() or
-                    android.view.WindowInsets.Type.ime() or android.view.WindowInsets.Type.displayCutout())
+                val padding = insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() or
+                    android.view.WindowInsets.Type.displayCutout()
+                )
                 view.setPadding(padding.left, padding.top, padding.right, padding.bottom)
             } else {
                 @Suppress("DEPRECATION")
@@ -86,8 +91,6 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
         }, LinearLayout.LayoutParams(0, dp(64), 1f).apply { gravity = Gravity.CENTER_VERTICAL })
         root.addView(toolbar)
-        setContentView(root)
-        root.requestApplyInsets()
         return toolbar
     }
 
@@ -152,6 +155,8 @@ class MainActivity : Activity() {
                 if (direction == ItemTouchHelper.RIGHT) share(messages[index]) else messageActions(index)
             }
         }).attachToRecyclerView(list)
+        setContentView(root)
+        root.requestApplyInsets()
     }
 
     private inner class MessagesAdapter : RecyclerView.Adapter<MessagesAdapter.Holder>() {
@@ -210,6 +215,8 @@ class MainActivity : Activity() {
             id = R.id.message_title
             hint = "Title (optional)"
             contentDescription = "Message title"
+            isFocusable = true
+            isFocusableInTouchMode = true
             setSingleLine(true)
             setText(value.title)
         }
@@ -218,17 +225,21 @@ class MainActivity : Activity() {
             hint = "Message text"
             contentDescription = "Message text"
             gravity = Gravity.TOP
+            isFocusable = true
+            isFocusableInTouchMode = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             setText(value.text)
         }
-        form.addView(titleInput)
-        form.addView(textInput, LinearLayout.LayoutParams(-1, 0, 1f))
+        form.addView(titleInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        form.addView(textInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date" })
         val buttons = LinearLayout(this)
         action(buttons, "Undo") { titleInput.setText(original.title); textInput.setText(original.text) }
         action(buttons, "Save") { saveEditor() }
         form.addView(buttons)
-        root.addView(form, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(form, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(root)
+        root.requestApplyInsets()
     }
 
     private fun draft() = Message(titleInput.text.toString(), textInput.text.toString())
