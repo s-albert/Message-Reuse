@@ -94,10 +94,33 @@ class MainActivity : Activity() {
         return toolbar
     }
 
+    private fun iconButton(label: String, icon: Int, onToolbar: Boolean) = ImageButton(this).apply {
+        setImageResource(icon)
+        imageTintList = android.content.res.ColorStateList.valueOf(
+            if (onToolbar) Color.WHITE else Color.rgb(36, 91, 69)
+        )
+        contentDescription = label
+        if (android.os.Build.VERSION.SDK_INT >= 26) tooltipText = label
+        else setOnLongClickListener {
+            Toast.makeText(this@MainActivity, label, Toast.LENGTH_SHORT).show()
+            true
+        }
+        val background = android.util.TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)
+        setBackgroundResource(background.resourceId)
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+    }
+
     private fun action(parent: LinearLayout, label: String, run: () -> Unit) {
-        parent.addView(Button(this).apply {
-            text = label
-            contentDescription = label
+        val icon = when (label) {
+            "Add" -> R.drawable.ic_add
+            "Back" -> R.drawable.ic_back
+            "Undo" -> R.drawable.ic_undo
+            "Save" -> R.drawable.ic_save
+            else -> error("Unknown action: $label")
+        }
+        parent.addView(iconButton(label, icon, label == "Add" || label == "Back").apply {
             setOnClickListener { run() }
         })
     }
@@ -106,7 +129,7 @@ class MainActivity : Activity() {
         editing = false
         val toolbar = screen("Message reuse")
         action(toolbar, "Add") { showEditor(-1) }
-        val more = Button(this).apply { text = "More"; contentDescription = "More options" }
+        val more = iconButton("More options", R.drawable.ic_more, true)
         toolbar.addView(more)
         more.setOnClickListener {
             PopupMenu(this, more).apply {
@@ -124,7 +147,7 @@ class MainActivity : Activity() {
         }
         root.addView(TextView(this).apply {
             text = when {
-                messages.isEmpty() -> "No messages yet. Tap Add to create one."
+                messages.isEmpty() -> "No messages yet. Tap + to create one."
                 reordering -> "Touch and hold a message to drag it into place."
                 else -> "Swipe right to share, left for edit/delete. Tap for all actions."
             }
@@ -209,7 +232,11 @@ class MainActivity : Activity() {
         original = backup ?: if (index >= 0) messages[index] else Message()
         val value = draft ?: original
         val toolbar = screen(if (index < 0) "New message" else "Edit message")
-        action(toolbar, "Back") { leaveEditor() }
+        toolbar.addView(iconButton("Back", R.drawable.ic_back, true).apply {
+            setOnClickListener { leaveEditor() }
+        }, 0)
+        val saveButton = iconButton("Save", R.drawable.ic_save, true)
+        toolbar.addView(saveButton)
         val form = column()
         titleInput = EditText(this).apply {
             id = R.id.message_title
@@ -233,10 +260,32 @@ class MainActivity : Activity() {
         form.addView(titleInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         form.addView(textInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date" })
-        val buttons = LinearLayout(this)
-        action(buttons, "Undo") { titleInput.setText(original.title); textInput.setText(original.text) }
-        action(buttons, "Save") { saveEditor() }
-        form.addView(buttons)
+        val undoButton = iconButton("Undo", R.drawable.ic_undo, true).apply {
+            setOnClickListener {
+                titleInput.setText(original.title)
+                textInput.setText(original.text)
+            }
+        }
+        toolbar.addView(undoButton, toolbar.childCount - 1)
+        fun updateActions() {
+            val changed = draft() != original
+            for (button in listOf(undoButton, saveButton)) {
+                button.isEnabled = changed
+                button.alpha = if (changed) 1f else 0.38f
+            }
+        }
+        val watcher = object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { updateActions() }
+        }
+        titleInput.addTextChangedListener(watcher)
+        textInput.addTextChangedListener(watcher)
+        saveButton.setOnClickListener {
+            saveEditor()
+            updateActions()
+        }
+        updateActions()
         root.addView(form, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         root.requestApplyInsets()
