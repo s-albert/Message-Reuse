@@ -23,7 +23,11 @@ object MessageCodec {
 }
 
 object MessageFormatter {
-    fun expand(text: String, now: Date = Date(), locale: Locale = Locale.getDefault()): String =
+    fun mapsLink(latitude: Double, longitude: Double): String =
+        "https://www.google.com/maps/search/?api=1&query=$latitude%2C$longitude"
+
+    fun expand(text: String, now: Date = Date(), locale: Locale = Locale.getDefault(), geoLink: String? = null): String =
         text.replace("#DATE", DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(now))
             .replace("#TIME", DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(now))
+            .let { if (geoLink == null) it else it.replace("#GEO", geoLink) }
 }

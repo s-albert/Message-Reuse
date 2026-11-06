@@ -27,6 +27,22 @@ class MainActivity : Activity() {
     private lateinit var titleInput: EditText
     private lateinit var textInput: EditText
     private var reordering = false
+    private val geoShare by lazy { GeoShare(this) { message, link -> shareExpanded(message, link) } }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == GeoShare.REQUEST) geoShare.permissionResult()
+    }
+
+    override fun onStop() {
+        geoShare.stop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        geoShare.cancel()
+        super.onDestroy()
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -62,7 +78,9 @@ class MainActivity : Activity() {
     private fun screen(title: String): LinearLayout {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            val background = android.util.TypedValue()
+            theme.resolveAttribute(android.R.attr.colorBackground, background, true)
+            setBackgroundColor(background.data)
         }
         root.setOnApplyWindowInsetsListener { view, insets ->
             if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -272,7 +290,7 @@ class MainActivity : Activity() {
             marginStart = dp(8)
         })
         form.addView(textRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date" })
+        form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date\n#GEO: insert current location as a Maps link" })
         val undoButton = iconButton("Undo", R.drawable.ic_undo, true).apply {
             setOnClickListener {
                 titleInput.setText(original.title)
@@ -368,9 +386,14 @@ class MainActivity : Activity() {
     }
 
     private fun share(message: Message) {
+        if (message.text.contains("#GEO")) geoShare.share(message)
+        else shareExpanded(message)
+    }
+
+    private fun shareExpanded(message: Message, geoLink: String? = null) {
         launch(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, MessageFormatter.expand(message.text))
+            putExtra(Intent.EXTRA_TEXT, MessageFormatter.expand(message.text, geoLink = geoLink))
             putExtra(Intent.EXTRA_SUBJECT, message.title)
         }, "Share " + message.title))
     }
