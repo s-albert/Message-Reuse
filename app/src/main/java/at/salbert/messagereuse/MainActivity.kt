@@ -157,7 +157,8 @@ class MainActivity : Activity() {
                 menu.add("Feedback").setOnMenuItemClickListener { feedback(); true }
                 menu.add("Info").setOnMenuItemClickListener {
                     AlertDialog.Builder(this@MainActivity).setTitle("Info")
-                        .setMessage("Message reuse " + BuildConfig.VERSION_NAME + " by S.Albert")
+                        .setIcon(applicationInfo.loadIcon(packageManager))
+                        .setMessage("Message re-use " + BuildConfig.VERSION_NAME + " by S.Albert")
                         .setPositiveButton("OK", null).show()
                     true
                 }
