@@ -1,6 +1,6 @@
 package at.salbert.messagereuse
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -15,17 +15,14 @@ import android.widget.*
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.mlkit.genai.common.FeatureStatus
-import com.google.mlkit.genai.prompt.Generation
-import com.google.mlkit.genai.prompt.GenerativeModel
+import androidx.compose.ui.platform.ComposeView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var repository: MessageRepository
     private var messages = mutableListOf<Message>()
     private lateinit var root: LinearLayout
@@ -36,38 +33,26 @@ class MainActivity : Activity() {
     private lateinit var titleInput: EditText
     private lateinit var textInput: EditText
     private var reordering = false
+    private var settingsVisible = false
     private val geoShare by lazy { GeoShare(this) { message, link -> shareExpanded(message, link) } }
 
     private val mainScope = CoroutineScope(Dispatchers.Main + Job())
-    private var generativeModel: GenerativeModel? = null
-    private var isGeminiNanoAvailable = false
+    private lateinit var aiSettings: AiSupportSettings
+    private lateinit var localAiProvider: LocalAiProvider
+    private lateinit var aiProvider: AiProviderRouter
     private var isAiOptimizing = false
     private var isApplyingHistory = false
     private val undoStack = mutableListOf<Message>()
     private val redoStack = mutableListOf<Message>()
 
-    private fun getGenerativeModel(): GenerativeModel {
-        if (generativeModel == null) {
-            generativeModel = Generation.getClient()
-        }
-        return generativeModel!!
-    }
-
     private fun checkGeminiNanoAvailability(onComplete: (() -> Unit)? = null) {
         mainScope.launch {
-            try {
-                val model = getGenerativeModel()
-                val status = withContext(Dispatchers.IO) { model.checkStatus() }
-                isGeminiNanoAvailable = (status == FeatureStatus.AVAILABLE)
-            } catch (_: Exception) {
-                isGeminiNanoAvailable = false
-            } finally {
-                onComplete?.invoke()
-            }
+            aiSettings.setLocalAvailability(localAiProvider.availability())
+            onComplete?.invoke()
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == GeoShare.REQUEST) geoShare.permissionResult()
     }
@@ -80,9 +65,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         geoShare.cancel()
         mainScope.cancel()
-        try {
-            generativeModel?.close()
-        } catch (_: Exception) {}
+        localAiProvider.close()
         super.onDestroy()
     }
 
@@ -94,6 +77,10 @@ class MainActivity : Activity() {
             ) { handleBack() }
         }
         repository = MessageRepository(this)
+        val apiKeyStore = SecureApiKeyStore(this)
+        aiSettings = AiSupportSettings(this, apiKeyStore)
+        localAiProvider = LocalAiProvider()
+        aiProvider = AiProviderRouter(aiSettings, localAiProvider, GeminiApiProvider(apiKeyStore))
         try {
             messages = repository.load().toMutableList()
         } catch (e: Exception) {
@@ -104,7 +91,10 @@ class MainActivity : Activity() {
             return
         }
         reordering = state?.getBoolean("reordering") ?: false
-        if (state?.getBoolean("editing") == true) {
+        settingsVisible = state?.getBoolean("settingsVisible") ?: false
+        if (settingsVisible) {
+            showSettings()
+        } else if (state?.getBoolean("editing") == true) {
             editIndex = state.getInt("editIndex", -1)
             original = Message(state.getString("originalTitle", ""), state.getString("originalText", ""))
             showEditor(editIndex, Message(state.getString("draftTitle", ""), state.getString("draftText", "")), original)
@@ -189,25 +179,27 @@ class MainActivity : Activity() {
 
     private fun showMessages() {
         editing = false
+        settingsVisible = false
         val toolbar = screen("Message re-use")
         action(toolbar, "Add") { showEditor(-1) }
-        val more = iconButton("More options", R.drawable.ic_more, true)
-        toolbar.addView(more)
-        more.setOnClickListener {
-            PopupMenu(this, more).apply {
-                menu.add(if (reordering) "Reordering done" else "Reorder messages").setOnMenuItemClickListener {
-                    reordering = !reordering; showMessages(); true
-                }
-                menu.add("Feedback").setOnMenuItemClickListener { feedback(); true }
-                menu.add("Info").setOnMenuItemClickListener {
-                    AlertDialog.Builder(this@MainActivity).setTitle("Info")
-                        .setIcon(applicationInfo.loadIcon(packageManager))
-                        .setMessage("Message re-use " + BuildConfig.VERSION_NAME + " by S.Albert")
-                        .setPositiveButton("OK", null).show()
-                    true
-                }
-            }.show()
-        }
+        toolbar.addView(ComposeView(this).apply {
+            setContent {
+                MoreMenu(
+                    reordering = reordering,
+                    onReorder = { reordering = !reordering; showMessages() },
+                    onSettings = { showSettings() },
+                    onFeedback = { feedback() },
+                    onInfo = {
+                        AlertDialog.Builder(this@MainActivity).setTitle("Info")
+                            .setIcon(applicationInfo.loadIcon(packageManager))
+                            .setMessage("Message re-use " + BuildConfig.VERSION_NAME + " by S.Albert")
+                            .setPositiveButton("OK", null).show()
+                    }
+                )
+            }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+            gravity = Gravity.CENTER_VERTICAL
+        })
         val instructions = TextView(this).apply {
             text = when {
                 messages.isEmpty() -> "No messages yet. Tap + to create one."
@@ -254,6 +246,23 @@ class MainActivity : Activity() {
         }).attachToRecyclerView(list)
         setContentView(root)
         root.requestApplyInsets()
+    }
+
+    private fun showSettings() {
+        settingsVisible = true
+        setContentView(ComposeView(this).apply {
+            id = R.id.ai_settings_compose
+            setContent {
+                AiSettingsScreen(
+                    settings = aiSettings,
+                    localProvider = localAiProvider,
+                    onBack = {
+                        settingsVisible = false
+                        showMessages()
+                    }
+                )
+            }
+        })
     }
 
     private inner class MessagesAdapter : RecyclerView.Adapter<MessagesAdapter.Holder>() {
@@ -338,6 +347,14 @@ class MainActivity : Activity() {
         toolbar.addView(saveButton)
 
         val form = column()
+        val aiProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = true
+            contentDescription = "Optimizing message with AI"
+            visibility = View.GONE
+        }
+        form.addView(aiProgress, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(4)
+        ))
         titleInput = EditText(this).apply {
             id = R.id.message_title
             hint = "Title (optional)"
@@ -375,6 +392,7 @@ class MainActivity : Activity() {
         form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date\n#GEO: insert current location as a Maps link" })
 
         fun updateActions() {
+            aiProgress.visibility = if (isAiOptimizing) View.VISIBLE else View.GONE
             if (textInput.text.isNotBlank()) textInput.error = null
             textErrorIcon.visibility = if (textInput.error != null) View.VISIBLE else View.GONE
 
@@ -390,7 +408,13 @@ class MainActivity : Activity() {
             saveButton.isEnabled = saveChanged && !isAiOptimizing
             saveButton.alpha = if (saveButton.isEnabled) 1f else 0.38f
 
-            val aiEnabled = isGeminiNanoAvailable && !isAiOptimizing && textInput.text.isNotBlank()
+            val aiState = aiSettings.state()
+            val modeReady = when (aiState.mode) {
+                AiSupportMode.LOCAL -> aiState.localAvailability == LocalAvailability.AVAILABLE
+                AiSupportMode.API_KEY -> aiState.hasApiKey
+                AiSupportMode.NONE -> false
+            }
+            val aiEnabled = modeReady && !isAiOptimizing && textInput.text.isNotBlank()
             aiButton.isEnabled = aiEnabled
             aiButton.alpha = if (aiEnabled) 1f else 0.38f
         }
@@ -465,33 +489,38 @@ class MainActivity : Activity() {
         if (isAiOptimizing) return
         isAiOptimizing = true
         updateActions()
-        Toast.makeText(this, "Optimizing message...", Toast.LENGTH_SHORT).show()
-
-        val prompt = AiOptimizer.buildPrompt(currentText)
 
         mainScope.launch {
             try {
-                val model = getGenerativeModel()
-                val response = withContext(Dispatchers.IO) {
-                    model.generateContent(prompt)
-                }
-                val rawText = response.candidates.firstOrNull()?.text ?: ""
-                val resultText = AiOptimizer.sanitizeResult(currentText, rawText)
-                if (resultText.isNotBlank()) {
+                when (val result = aiProvider.optimize(currentText)) {
+                is AiResult.Success -> {
                     isApplyingHistory = true
                     try {
                         undoStack.add(draft())
                         redoStack.clear()
-                        textInput.setText(resultText)
+                        textInput.setText(result.text)
                     } finally {
                         isApplyingHistory = false
                     }
                     Toast.makeText(this@MainActivity, "Message optimized", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this@MainActivity, "Could not optimize message", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, "AI optimization failed: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    is AiResult.Failure -> {
+                        val message = when (result.reason) {
+                            AiFailure.DISABLED -> "AI support is disabled in Settings."
+                            AiFailure.UNAVAILABLE -> "Local AI is unavailable on this device."
+                            AiFailure.MISSING_CREDENTIAL -> "Add an API key in Settings."
+                            AiFailure.INVALID_INPUT -> "Please enter message text to optimize."
+                            AiFailure.NETWORK -> "Could not connect to Gemini. Check your internet connection and try again."
+                            AiFailure.AUTHORIZATION -> "Gemini denied access. Check your API key and its permissions in Settings."
+                            AiFailure.RATE_LIMIT -> "Gemini quota or rate limit reached. Check your quota or try again later."
+                            AiFailure.MODEL_UNAVAILABLE -> "The configured Gemini model is unavailable for this API key."
+                            AiFailure.SERVICE_UNAVAILABLE -> "Gemini is temporarily unavailable. Try again later."
+                            AiFailure.PROVIDER -> "The AI service could not optimize this message."
+                            AiFailure.INTERNAL -> "AI optimization failed."
+                        }
+                        Toast.makeText(this@MainActivity, message, Toast.LENGTH_SHORT).show()
+                    }
+                }
             } finally {
                 isAiOptimizing = false
                 updateActions()
@@ -538,11 +567,15 @@ class MainActivity : Activity() {
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Platform back compatibility for API 21-32")
     override fun onBackPressed() {
+        super.onBackPressed()
         handleBack()
     }
 
     private fun handleBack() {
-        if (editing) leaveEditor()
+        if (settingsVisible) {
+            settingsVisible = false
+            showMessages()
+        } else if (editing) leaveEditor()
         else if (reordering) { reordering = false; showMessages() }
         else finish()
     }
@@ -551,6 +584,7 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean("editing", editing)
         outState.putBoolean("reordering", reordering)
+        outState.putBoolean("settingsVisible", settingsVisible)
         if (editing) {
             outState.putInt("editIndex", editIndex)
             outState.putString("originalTitle", original.title)

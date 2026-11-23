@@ -4,14 +4,14 @@ Native Android application written in Kotlin. Open this repository root in Andro
 
 ## Build and test
 
-Use JDK 17 and Android SDK 36. Set JAVA_HOME to your JDK and ANDROID_HOME to
+Use JDK 21 and Android SDK 36. Set JAVA_HOME to your JDK and ANDROID_HOME to
 your SDK (or set sdk.dir in an untracked local.properties file).
 
     ./gradlew assembleDebug testDebugUnitTest lintDebug
 
 On Windows use gradlew.bat. The debug APK is app/build/outputs/apk/debug/app-debug.apk.
-The project uses Android Gradle Plugin 8.13.2, Gradle 8.13, and Kotlin 2.2.20.
-Android 5.0 (API 21) and newer are supported.
+The project uses Android Gradle Plugin 9.5.2, Gradle 9.6.0, Kotlin 2.3.0,
+and Jetpack Compose BOM 2025.10.01. Android API 26 and newer are supported.
 
 ## Features
 
@@ -19,9 +19,18 @@ Android 5.0 (API 21) and newer are supported.
 - Save, undo, and confirm discarding edits; drafts survive activity recreation.
 - Swipe right to share; swipe left or tap a message for share/edit/delete actions.
 - More > Reorder enables long-press dragging; More > Done reordering exits.
+- More > Settings controls AI support. No AI support is the default; users can
+  choose an available local model or configure an API key for the online
+  provider.
 - All #DATE and #TIME placeholders expand at sharing time using the device locale.
 - Plain text and links share through Android's share sheet.
 - Light/dark appearance follows the device; feedback opens an email draft.
+
+AI settings do not send message content when No AI support is selected. API
+keys are masked in the UI and stored through Android Keystore-backed
+protection. Local model availability is device-dependent; selecting Local
+model never silently falls back to the online provider. Online AI requires
+network access and may be subject to provider quotas and rate limits.
 
 ## Updating an existing installation
 
@@ -55,3 +64,7 @@ The Kotlin app targets Android; the archived iOS app has not been migrated.
 6. Share repeated #DATE/#TIME tokens and a URL; verify the receiving app.
 7. Check dark mode, large fonts, keyboard visibility, and feedback with/without
    an email app.
+
+The automated build, unit tests, and lint checks pass. Manual device acceptance
+checks require an Android device or emulator and were not run in this
+environment.

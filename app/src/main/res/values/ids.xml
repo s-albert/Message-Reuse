@@ -1,4 +1,5 @@
 <resources>
     <item name="message_title" type="id"/>
     <item name="message_text" type="id"/>
+    <item name="ai_settings_compose" type="id"/>
 </resources>
