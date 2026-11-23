@@ -47,11 +47,11 @@ to work around a signature mismatch: that removes its saved messages.
 
 ## Migration reference
 
-The former NativeScript/Angular sources and Android/iOS resources are archived
-in legacy/nativescript and are not included in the Gradle build. Node.js,
-NativeScript, and npm are no longer required. Existing generated node_modules,
-platforms, hooks, and .migration_backup directories are ignored and left untouched.
-The Kotlin app targets Android; the archived iOS app has not been migrated.
+The former NativeScript/Angular sources, Android/iOS resources, and migration
+backup have been removed. Their history remains available in Git. Node.js,
+NativeScript, and npm are no longer required. The Kotlin app targets Android;
+the former iOS app has not been migrated. Compatibility with existing message
+data and the original signing certificate is still required for in-place updates.
 
 ## Device acceptance checks
 
