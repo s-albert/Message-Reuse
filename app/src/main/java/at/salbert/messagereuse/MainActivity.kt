@@ -15,6 +15,15 @@ import android.widget.*
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerativeModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : Activity() {
     private lateinit var repository: MessageRepository
@@ -29,6 +38,35 @@ class MainActivity : Activity() {
     private var reordering = false
     private val geoShare by lazy { GeoShare(this) { message, link -> shareExpanded(message, link) } }
 
+    private val mainScope = CoroutineScope(Dispatchers.Main + Job())
+    private var generativeModel: GenerativeModel? = null
+    private var isGeminiNanoAvailable = false
+    private var isAiOptimizing = false
+    private var isApplyingHistory = false
+    private val undoStack = mutableListOf<Message>()
+    private val redoStack = mutableListOf<Message>()
+
+    private fun getGenerativeModel(): GenerativeModel {
+        if (generativeModel == null) {
+            generativeModel = Generation.getClient()
+        }
+        return generativeModel!!
+    }
+
+    private fun checkGeminiNanoAvailability(onComplete: (() -> Unit)? = null) {
+        mainScope.launch {
+            try {
+                val model = getGenerativeModel()
+                val status = withContext(Dispatchers.IO) { model.checkStatus() }
+                isGeminiNanoAvailable = (status == FeatureStatus.AVAILABLE)
+            } catch (_: Exception) {
+                isGeminiNanoAvailable = false
+            } finally {
+                onComplete?.invoke()
+            }
+        }
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == GeoShare.REQUEST) geoShare.permissionResult()
@@ -41,6 +79,10 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         geoShare.cancel()
+        mainScope.cancel()
+        try {
+            generativeModel?.close()
+        } catch (_: Exception) {}
         super.onDestroy()
     }
 
@@ -135,6 +177,8 @@ class MainActivity : Activity() {
             "Add" -> R.drawable.ic_add
             "Back" -> R.drawable.ic_back
             "Undo" -> R.drawable.ic_undo
+            "Redo" -> R.drawable.ic_redo
+            "AI" -> R.drawable.ic_ai
             "Save" -> R.drawable.ic_save
             else -> error("Unknown action: $label")
         }
@@ -276,14 +320,23 @@ class MainActivity : Activity() {
     private fun showEditor(index: Int, draft: Message? = null, backup: Message? = null) {
         editing = true
         editIndex = index
+        undoStack.clear()
+        redoStack.clear()
         original = backup ?: if (index >= 0) messages[index] else Message()
         val value = draft ?: original
         val toolbar = screen(if (index < 0) "New message" else "Edit message")
         toolbar.addView(iconButton("Back", R.drawable.ic_back, true).apply {
             setOnClickListener { leaveEditor() }
         }, 0)
+        val aiButton = iconButton("Optimize with AI", R.drawable.ic_ai, true)
+        val undoButton = iconButton("Undo", R.drawable.ic_undo, true)
+        val redoButton = iconButton("Redo", R.drawable.ic_redo, true)
         val saveButton = iconButton("Save", R.drawable.ic_save, true)
+        toolbar.addView(aiButton)
+        toolbar.addView(undoButton)
+        toolbar.addView(redoButton)
         toolbar.addView(saveButton)
+
         val form = column()
         titleInput = EditText(this).apply {
             id = R.id.message_title
@@ -320,26 +373,75 @@ class MainActivity : Activity() {
         })
         form.addView(textRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         form.addView(TextView(this).apply { text = "#TIME: insert local time\n#DATE: insert local date\n#GEO: insert current location as a Maps link" })
-        val undoButton = iconButton("Undo", R.drawable.ic_undo, true).apply {
-            setOnClickListener {
-                titleInput.setText(original.title)
-                textInput.setText(original.text)
-            }
-        }
-        toolbar.addView(undoButton, toolbar.childCount - 1)
+
         fun updateActions() {
             if (textInput.text.isNotBlank()) textInput.error = null
             textErrorIcon.visibility = if (textInput.error != null) View.VISIBLE else View.GONE
-            val changed = draft() != original
-            for (button in listOf(undoButton, saveButton)) {
-                button.isEnabled = changed
-                button.alpha = if (changed) 1f else 0.38f
+
+            val canUndo = undoStack.isNotEmpty() || draft() != original
+            undoButton.isEnabled = canUndo && !isAiOptimizing
+            undoButton.alpha = if (undoButton.isEnabled) 1f else 0.38f
+
+            val canRedo = redoStack.isNotEmpty()
+            redoButton.isEnabled = canRedo && !isAiOptimizing
+            redoButton.alpha = if (redoButton.isEnabled) 1f else 0.38f
+
+            val saveChanged = draft() != original
+            saveButton.isEnabled = saveChanged && !isAiOptimizing
+            saveButton.alpha = if (saveButton.isEnabled) 1f else 0.38f
+
+            val aiEnabled = isGeminiNanoAvailable && !isAiOptimizing && textInput.text.isNotBlank()
+            aiButton.isEnabled = aiEnabled
+            aiButton.alpha = if (aiEnabled) 1f else 0.38f
+        }
+
+        aiButton.setOnClickListener {
+            optimizeMessageWithAi(updateActions = { updateActions() })
+        }
+
+        undoButton.setOnClickListener {
+            isApplyingHistory = true
+            try {
+                if (undoStack.isNotEmpty()) {
+                    val prev = undoStack.removeAt(undoStack.lastIndex)
+                    redoStack.add(draft())
+                    titleInput.setText(prev.title)
+                    textInput.setText(prev.text)
+                } else if (draft() != original) {
+                    redoStack.add(draft())
+                    titleInput.setText(original.title)
+                    textInput.setText(original.text)
+                }
+            } finally {
+                isApplyingHistory = false
+            }
+            updateActions()
+        }
+
+        redoButton.setOnClickListener {
+            if (redoStack.isNotEmpty()) {
+                isApplyingHistory = true
+                try {
+                    val next = redoStack.removeAt(redoStack.lastIndex)
+                    undoStack.add(draft())
+                    titleInput.setText(next.title)
+                    textInput.setText(next.text)
+                } finally {
+                    isApplyingHistory = false
+                }
+                updateActions()
             }
         }
+
         val watcher = object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) { updateActions() }
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (!isApplyingHistory) {
+                    redoStack.clear()
+                }
+                updateActions()
+            }
         }
         titleInput.addTextChangedListener(watcher)
         textInput.addTextChangedListener(watcher)
@@ -348,9 +450,53 @@ class MainActivity : Activity() {
             updateActions()
         }
         updateActions()
+        checkGeminiNanoAvailability { updateActions() }
         root.addView(form, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         root.requestApplyInsets()
+    }
+
+    private fun optimizeMessageWithAi(updateActions: () -> Unit) {
+        val currentText = textInput.text.toString()
+        if (currentText.isBlank()) {
+            Toast.makeText(this, "Please enter message text to optimize", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (isAiOptimizing) return
+        isAiOptimizing = true
+        updateActions()
+        Toast.makeText(this, "Optimizing message...", Toast.LENGTH_SHORT).show()
+
+        val prompt = AiOptimizer.buildPrompt(currentText)
+
+        mainScope.launch {
+            try {
+                val model = getGenerativeModel()
+                val response = withContext(Dispatchers.IO) {
+                    model.generateContent(prompt)
+                }
+                val rawText = response.candidates.firstOrNull()?.text ?: ""
+                val resultText = AiOptimizer.sanitizeResult(currentText, rawText)
+                if (resultText.isNotBlank()) {
+                    isApplyingHistory = true
+                    try {
+                        undoStack.add(draft())
+                        redoStack.clear()
+                        textInput.setText(resultText)
+                    } finally {
+                        isApplyingHistory = false
+                    }
+                    Toast.makeText(this@MainActivity, "Message optimized", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this@MainActivity, "Could not optimize message", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, "AI optimization failed: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            } finally {
+                isAiOptimizing = false
+                updateActions()
+            }
+        }
     }
 
     private fun draft() = Message(titleInput.text.toString(), textInput.text.toString())
@@ -445,6 +591,3 @@ class MainActivity : Activity() {
         }
     }
 }
-
-
-

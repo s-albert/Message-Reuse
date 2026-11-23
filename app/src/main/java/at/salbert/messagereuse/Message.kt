@@ -31,3 +31,31 @@ object MessageFormatter {
             .replace("#TIME", DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(now))
             .let { if (geoLink == null) it else it.replace("#GEO", geoLink) }
 }
+
+object AiOptimizer {
+    fun buildPrompt(text: String): String = """
+        Optimize the following text message for sharing.
+        Make it clear, polite, concise, and well-phrased.
+
+        CRITICAL TAG INSTRUCTION:
+        Preserve any special placeholder tags (#TIME, #DATE, #GEO) exactly as they are in appropriate positions in the text.
+        Do not alter, rename, or remove #TIME, #DATE, or #GEO.
+
+        Return ONLY the optimized message text:
+        $text
+    """.trimIndent()
+
+    fun sanitizeResult(originalText: String, rawAiText: String): String {
+        var text = rawAiText.trim()
+        if (text.startsWith("```")) {
+            text = text.substringAfter("\n").substringBeforeLast("```").trim()
+        }
+        val requiredTags = listOf("#TIME", "#DATE", "#GEO")
+        for (tag in requiredTags) {
+            if (originalText.contains(tag) && !text.contains(tag)) {
+                text = "$text $tag"
+            }
+        }
+        return text.trim()
+    }
+}

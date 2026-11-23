@@ -7,7 +7,7 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "at.salbert.MessageReuse"
-        minSdk = 21
+        minSdk = 26
         targetSdk = 36
         versionCode = 200103
         versionName = "3.0.0"
@@ -21,6 +21,8 @@ android {
 }
 dependencies {
     implementation("androidx.recyclerview:recyclerview:1.1.0")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
