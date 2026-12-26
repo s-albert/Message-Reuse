@@ -2,6 +2,9 @@
 
 Native Android application written in Kotlin. Open this repository root in Android Studio.
 
+The React PWA in [web](web/README.md) is under construction. Continue using
+the Android app for message management until the migration is complete.
+
 ## Build and test
 
 Use JDK 21 and Android SDK 36. Set JAVA_HOME to your JDK and ANDROID_HOME to
@@ -48,8 +51,8 @@ to work around a signature mismatch: that removes its saved messages.
 ## Migration reference
 
 The former NativeScript/Angular sources, Android/iOS resources, and migration
-backup have been removed. Their history remains available in Git. Node.js,
-NativeScript, and npm are no longer required. The Kotlin app targets Android;
+backup have been removed. Their history remains available in Git. Node.js and
+npm are required for the new web app, but not for Android builds. The Kotlin app targets Android;
 the former iOS app has not been migrated. Compatibility with existing message
 data and the original signing certificate is still required for in-place updates.
 

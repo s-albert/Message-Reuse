@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light dark;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: #172b3b;
+  background: #f5f7fa;
+  --surface: #fff;
+  --border: #cbd6df;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #e4edf4;
+    background: #101c25;
+    --surface: #1b2c39;
+    --border: #3b5060;
+  }
+}
+
+body {
+  margin: 0;
+}
