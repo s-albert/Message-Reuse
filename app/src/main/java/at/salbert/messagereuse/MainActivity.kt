@@ -235,9 +235,9 @@ class MainActivity : ComponentActivity() {
         })
         val instructions = TextView(this).apply {
             text = when {
-                messages.isEmpty() -> "No messages yet. Tap + to create one."
-                reordering -> "Touch and hold a message to drag it. Use the 3 dots menu to quit reorder mode."
-                else -> "Swipe left to 'edit', swipe right to 'share' messages. Tap for all actions incl. 'delete'."
+                messages.isEmpty() -> "No messages yet. Use 'Add message'Tap to create one."
+                reordering -> "Use the buttons to move message up or down and to quit reorder mode."
+                else -> "Use the buttons to share, edit or delete messages."
             }
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
