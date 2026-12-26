@@ -1,13 +1,37 @@
 # Message Reuse web
 
-This PWA is under construction. The Android app remains the source of existing
-messages; editing, import, sharing, and AI are not implemented yet.
+The PWA manages message templates locally, including editing, reordering,
+import/export, sharing, and date, time, and location placeholders. AI support
+is not available in the web app.
+
+## Move messages from Android
+
+1. In the updated Android app, choose **More > Export messages** and save the
+   JSON file. Updating an existing installation requires the same signing key.
+2. Open the PWA, choose **More > Import messages**, select the file, and confirm
+   replacement. Import replaces the complete list; export a web backup first
+   if needed. The Android app's data is not changed.
+3. Use **More > Export messages** for backups. The JSON array preserves titles,
+   text and order. Invalid imports leave the existing list untouched.
+
+Messages are stored in this browser's IndexedDB, not synced. Browser data can
+be cleared or evicted, and an installed app may have separate storage from a
+browser tab, especially on iOS. Export backups regularly. Unsaved drafts are
+kept in session storage when available; storage errors are shown.
+
+Sharing uses the system share sheet where supported, with a copy fallback.
+Sharing `#GEO` requires a fresh location and explicit permission; location is
+not stored. The final Share or Copy action requires a separate tap. Feedback
+uses an email link; a configured email handler is required.
+
+## Development
 
 Use Node.js 24 and run:
 
 ```sh
 npm ci
 npm run dev
+npm test
 npm run build
 npm run preview
 ```

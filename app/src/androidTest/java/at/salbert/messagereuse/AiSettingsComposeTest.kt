@@ -29,6 +29,7 @@ class AiSettingsComposeTest {
                 reordering = false,
                 onReorder = {},
                 onSettings = {},
+                onExport = {},
                 onFeedback = {},
                 onInfo = {}
             )
@@ -37,6 +38,7 @@ class AiSettingsComposeTest {
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Reorder messages").assertIsDisplayed()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeRule.onNodeWithText("Export messages").assertIsDisplayed()
     }
 
     @Test

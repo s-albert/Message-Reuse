@@ -2,8 +2,8 @@
 
 Native Android application written in Kotlin. Open this repository root in Android Studio.
 
-The React PWA in [web](web/README.md) is under construction. Continue using
-the Android app for message management until the migration is complete.
+The [React PWA](web/README.md) supports local message management and sharing on
+Android and iOS. AI remains available only in the Android app.
 
 ## Build and test
 
@@ -26,8 +26,10 @@ and Jetpack Compose BOM 2025.10.01. Android API 26 and newer are supported.
   choose an available local model or configure an API key for the online
   provider.
 - All #DATE and #TIME placeholders expand at sharing time using the device locale.
+- #GEO requests a current location only when sharing and inserts a Maps link.
 - Plain text and links share through Android's share sheet.
 - Light/dark appearance follows the device; feedback opens an email draft.
+- More > Export messages saves a JSON backup for import into the web app.
 
 AI settings do not send message content when No AI support is selected. API
 keys are masked in the UI and stored through Android Keystore-backed

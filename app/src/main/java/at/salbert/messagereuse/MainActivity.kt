@@ -1,6 +1,7 @@
 package at.salbert.messagereuse
 
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -21,10 +22,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private lateinit var repository: MessageRepository
     private var messages = mutableListOf<Message>()
+    private var messagesLoaded = false
     private lateinit var root: LinearLayout
     private lateinit var adapter: MessagesAdapter
     private var editing = false
@@ -37,6 +40,34 @@ class MainActivity : ComponentActivity() {
     private val geoShare by lazy { GeoShare(this) { message, link -> shareExpanded(message, link) } }
 
     private val mainScope = CoroutineScope(Dispatchers.Main + Job())
+    private val exportMessages = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            if (!messagesLoaded) {
+                AlertDialog.Builder(this).setMessage("Messages could not be read, so nothing was exported.")
+                    .setPositiveButton("OK", null).show()
+            } else {
+                val snapshot = messages.toList()
+                mainScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            val stream = contentResolver.openOutputStream(uri)
+                                ?: throw java.io.IOException("Could not open the selected file.")
+                            stream.bufferedWriter(Charsets.UTF_8).use { it.write(MessageCodec.encode(snapshot)) }
+                        }
+                        Toast.makeText(this@MainActivity, "Messages exported", Toast.LENGTH_SHORT).show()
+                    } catch (_: java.io.IOException) {
+                        AlertDialog.Builder(this@MainActivity).setMessage("Could not export messages. Please try again.")
+                            .setPositiveButton("OK", null).show()
+                    } catch (_: SecurityException) {
+                        AlertDialog.Builder(this@MainActivity).setMessage("Could not access the selected file.")
+                            .setPositiveButton("OK", null).show()
+                    }
+                }
+            }
+        }
+    }
     private lateinit var aiSettings: AiSupportSettings
     private lateinit var localAiProvider: LocalAiProvider
     private lateinit var aiProvider: AiProviderRouter
@@ -83,6 +114,7 @@ class MainActivity : ComponentActivity() {
         aiProvider = AiProviderRouter(aiSettings, localAiProvider, GeminiApiProvider(apiKeyStore))
         try {
             messages = repository.load().toMutableList()
+            messagesLoaded = true
         } catch (e: Exception) {
             // Do not replace malformed legacy data with samples or an empty list.
             AlertDialog.Builder(this).setTitle("Unable to read saved messages")
@@ -188,6 +220,7 @@ class MainActivity : ComponentActivity() {
                     reordering = reordering,
                     onReorder = { reordering = !reordering; showMessages() },
                     onSettings = { showSettings() },
+                    onExport = { exportMessages.launch("message-reuse.json") },
                     onFeedback = { feedback() },
                     onInfo = {
                         AlertDialog.Builder(this@MainActivity).setTitle("Info")

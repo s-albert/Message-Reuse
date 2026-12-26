@@ -26,6 +26,7 @@ fun MoreMenu(
     reordering: Boolean,
     onReorder: () -> Unit,
     onSettings: () -> Unit,
+    onExport: () -> Unit,
     onFeedback: () -> Unit,
     onInfo: () -> Unit
 ) {
@@ -61,6 +62,13 @@ fun MoreMenu(
                 onClick = {
                     expanded = false
                     onSettings()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Export messages") },
+                onClick = {
+                    expanded = false
+                    onExport()
                 }
             )
             DropdownMenuItem(
