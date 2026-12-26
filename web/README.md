@@ -39,6 +39,10 @@ npm run preview
 The production build includes an offline app shell. Service workers require
 HTTPS or localhost and are not enabled in the development server. On iOS,
 open the deployed app in Safari and use Share > Add to Home Screen.
+Updates activate in the background without reloading open pages; reload to use
+the new version. If an older installation remains on the original placeholder,
+close all Message Reuse tabs and installed app windows, then reopen it. Do not
+clear site data: that also deletes locally stored messages.
 
 GitHub Actions deploys the `develop` branch to
 https://s-albert.github.io/Message-Reuse/. The Vite base path is configured for
